@@ -114,10 +114,10 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   key.target.position.copy(plotCentre);
   scene.add(key, key.target);
 
-  opts.onProgress?.('Building the villa', 0.15);
+  opts.onProgress?.('Building the villa', 0.1);
   const shell = buildShell(profile.tier);
   scene.add(shell.root);
-  opts.onProgress?.('Planting the garden', 0.4);
+  opts.onProgress?.('Planting the garden', 0.2);
   const garden = buildGarden(profile);
   scene.add(garden.root);
   const backdrop = buildBackdrop(profile);
@@ -166,6 +166,8 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   let baseEnv = 0.8;
   let interiorMix = 0;
   let evSmooth = -3.47;
+  /** Frames left in which smoothed state (exposure, interior mix, doors) snaps instead of easing: set after a cut. */
+  let snapFrames = 0;
   // Exposure per tour stop, EV relative to the living room (web_manifest.lightmaps).
   const LM = (manifest as unknown as { lightmaps?: { bundles: Record<string, { exposure_ev_vs_living: number }> } }).lightmaps?.bundles ?? {};
   const evOf = (b: string, fallback: number) => LM[b]?.exposure_ev_vs_living ?? fallback;
@@ -220,10 +222,11 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   }
 
   // ---- Assets ---------------------------------------------------------------------------------
+  const BUNDLE_BYTES_GUESS = 2e6; // used only if the server sends no Content-Length
   const loaded = new Map<BundleId, Promise<Object3D | null>>();
-  function ensureBundle(id: BundleId) {
+  function ensureBundle(id: BundleId, onBytes?: (loaded: number, total: number) => void) {
     if (!loaded.has(id)) {
-      loaded.set(id, loadBundle(id, profile.modelTier).then((root) => {
+      loaded.set(id, loadBundle(id, profile.modelTier, onBytes).then((root) => {
         scene.add(root);
         rigDoors(root);
         let authoredWalls = false;
@@ -305,7 +308,7 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
     });
   }
   function updateDoors(dt: number) {
-    const k = 1 - Math.exp(-dt * 2.2);
+    const k = snapFrames > 0 ? 1 : 1 - Math.exp(-dt * 2.2);
     // On the tour the front door is choreographed: closed at the "front_door" stop, swinging open
     // over the first part of the scroll towards the foyer. In free roam it opens on proximity.
     const doorStop = CHAPTERS.findIndex((c) => c.id === 'front_door');
@@ -394,18 +397,19 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
     // Lenis already smooths the scroll; the camera follows it closely so the two don't drift apart.
     progress += (progressTarget - progress) * (1 - Math.exp(-dt * (progress < 0 ? 1.2 : 10)));
     const chapter = Math.round(MathUtils.clamp(progress, 0, CHAPTERS.length - 1));
-    for (let k = Math.max(0, chapter - 1); k <= Math.min(CHAPTERS.length - 1, chapter + 1); k++) CHAPTERS[k].bundles?.forEach(ensureBundle);
+    for (let k = Math.max(0, chapter - 1); k <= Math.min(CHAPTERS.length - 1, chapter + 1); k++) CHAPTERS[k].bundles?.forEach((id) => ensureBundle(id));
 
     // Interior exposure compensation, blended with the tour position.
     const wantInterior = isInterior(camera.position) ? 1 : 0;
-    interiorMix += (wantInterior - interiorMix) * (1 - Math.exp(-dt * 3));
+    interiorMix += (wantInterior - interiorMix) * (snapFrames > 0 ? 1 : 1 - Math.exp(-dt * 3));
     // AgX + AO-limited sky light: indoors the camera opens up a little, as a photographer would.
     // Per-scene exposure from the daylight bake: sky-lit rooms sit up to ~5 EV below the sunlit
     // exterior. A photographer opens up indoors, but not all the way (EV_COMPRESS), so windows
     // still glow. Realtime-lit objects (decor, plants) get sky light scaled to the room's level
     // so they sit in the baked room instead of looking lit by the open sky.
     const ev = mode === 'tour' ? sceneEV(progress) : MathUtils.lerp(EV_OUTDOOR, 0.3, interiorMix);
-    evSmooth += (ev - evSmooth) * (1 - Math.exp(-dt * 2.5));
+    evSmooth += (ev - evSmooth) * (snapFrames > 0 ? 1 : 1 - Math.exp(-dt * 2.5));
+    if (snapFrames > 0) snapFrames--;
     const open = (evSmooth - EV_OUTDOOR) * EV_COMPRESS;
     renderer.toneMappingExposure = baseExposure * Math.pow(2, open);
     scene.environmentIntensity = baseEnv * Math.pow(2, -(evSmooth - EV_OUTDOOR));
@@ -465,9 +469,26 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   });
 
   // The authored architecture replaces the procedural stand-in; if any part fails, the stand-in stays.
-  opts.onProgress?.('Loading the architecture', 0.6);
-  const arch = await Promise.all(ARCH_BUNDLES.map(ensureBundle));
-  if (arch.every(Boolean)) shell.arch.visible = false;
+  // Progress is real: downloaded bytes of the architecture and the first room (0.3 to 0.9),
+  // then the shaders are compiled up front so the first scroll doesn't hitch (0.9 to 1).
+  const first: BundleId[] = [...ARCH_BUNDLES, 's02_living'];
+  const bytes = new Map<BundleId, [number, number]>();
+  const report = () => {
+    let got = 0, all = 0;
+    for (const id of first) {
+      const [l, t] = bytes.get(id) ?? [0, 0];
+      const total = t || BUNDLE_BYTES_GUESS;
+      got += Math.min(l, total); all += total;
+    }
+    opts.onProgress?.('Loading the residence', 0.3 + 0.6 * (all ? got / all : 0));
+  };
+  opts.onProgress?.('Loading the residence', 0.3);
+  const arch = await Promise.all(first.map((id) => ensureBundle(id, (l, t) => { bytes.set(id, [l, t]); report(); })));
+  if (arch.slice(0, ARCH_BUNDLES.length).every(Boolean)) shell.arch.visible = false;
+  opts.onProgress?.('Preparing materials', 0.9);
+  try {
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]);
+  } catch (e) { console.warn('[villa] shader precompile skipped', e); }
   opts.onProgress?.('Ready', 1);
   try { localStorage.removeItem('villa.loading'); } catch {}
 
@@ -476,7 +497,31 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
     info: (): EngineInfo => ({ backend: isWebGPU ? 'WebGPU' : 'WebGL 2', tier: TIER_LABEL[profile.tier], fps: governor.fps, pixelRatio: +renderer.getPixelRatio().toFixed(2) }),
     /** Tour position in chapter units: -1 = intro camera, 0..N-1 = chapters. */
     setProgress(p: number) { progressTarget = MathUtils.clamp(p, -1, CHAPTERS.length - 1); },
-    jumpProgress(p: number) { progress = progressTarget = p; },
+    /** Cut straight to a tour position: camera, exposure and doors land at once, with no easing. */
+    jumpProgress(p: number) { progress = progressTarget = p; snapFrames = 3; },
+    /**
+     * Get a scene ready before cutting to it: downloads the bundles around chapter k (reporting
+     * real byte progress 0..0.85), then compiles their shaders (0.85..1) so the cut doesn't hitch.
+     */
+    async prepareChapter(k: number, onProgress?: (f: number) => void) {
+      const ids = new Set<BundleId>();
+      for (let j = Math.max(0, k - 1); j <= Math.min(CHAPTERS.length - 1, k + 1); j++) CHAPTERS[j].bundles?.forEach((id) => ids.add(id));
+      const list = [...ids];
+      const fresh = list.filter((id) => !loaded.has(id));
+      const bytes = new Map<BundleId, [number, number]>();
+      const report = () => {
+        let got = 0, all = 0;
+        for (const id of fresh) { const [l, t] = bytes.get(id) ?? [0, 0]; const tot = t || BUNDLE_BYTES_GUESS; got += Math.min(l, tot); all += tot; }
+        onProgress?.(all ? 0.85 * (got / all) : 0.85);
+      };
+      report();
+      await Promise.all(list.map((id) => ensureBundle(id, (l, t) => { bytes.set(id, [l, t]); report(); })));
+      onProgress?.(0.85);
+      if (fresh.length) {
+        try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 8000))]); } catch {}
+      }
+      onProgress?.(1);
+    },
     setTimeOfDay(t: TimeOfDay) { todTarget = TOD_INDEX[t]; },
     setMode(m: 'tour' | 'explore') {
       if (m === mode) return;
@@ -491,7 +536,7 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
       }
     },
     audio(on: boolean) { if (on) { ambience.start(); applyTimeOfDay(); } else ambience.stop(); },
-    preload(ids: BundleId[]) { ids.forEach(ensureBundle); },
+    preload(ids: BundleId[]) { ids.forEach((id) => ensureBundle(id)); },
     onFrame(cb: (f: FrameInfo) => void) { listeners.add(cb); return () => listeners.delete(cb); },
     dispose() {
       renderer.setAnimationLoop(null);

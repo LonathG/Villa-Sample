@@ -5,6 +5,8 @@ import { CHAPTERS, CHAPTER_OFFSETS, SCROLL_LENGTH, progressFromScroll } from '@/
 import { SITE } from '@/data/site';
 import type { EngineInfo, VillaEngine } from '@/three/engine';
 import Booking from './Booking';
+import Loader from './Loader';
+import SceneLoader from './SceneLoader';
 
 type Status = { phase: 'loading' | 'ready' | 'entered' | 'fallback'; label: string; progress: number };
 
@@ -20,6 +22,10 @@ export default function Experience() {
   const [explore, setExplore] = useState(false);
   const [openHotspot, setOpenHotspot] = useState<string | null>(null);
   const [info, setInfo] = useState<EngineInfo | null>(null);
+  const [loaderGone, setLoaderGone] = useState(false);
+  const hideLoader = useCallback(() => setLoaderGone(true), []);
+  const [cut, setCut] = useState<{ k: number; progress: number; open: boolean } | null>(null);
+  const cutting = useRef(false);
   const sectionPx = () => window.innerHeight * 1.2;
 
   // ---- Engine lifecycle ----------------------------------------------------------------------
@@ -36,7 +42,6 @@ export default function Experience() {
         if (disposed) { engine.dispose(); return; }
         engineRef.current = engine;
         if (location.search.includes('debug')) (window as unknown as { villa: VillaEngine }).villa = engine;
-        engine.preload(['s02_living']);
         engine.onFrame((f) => {
           if (fadeRef.current) fadeRef.current.style.opacity = String(f.fade);
           for (const h of f.hotspots) {
@@ -112,6 +117,37 @@ export default function Experience() {
     });
   }, [chapter]);
 
+  // Menu navigation: close a curtain, load the next scene behind it, cut the camera, then open
+  // the curtain on the new scene. No fast flight through every room in between.
+  const cutTo = useCallback(async (i: number) => {
+    const k = Math.max(0, Math.min(CHAPTERS.length - 1, i));
+    const engine = engineRef.current, lenis = lenisRef.current;
+    if (k === chapter || cutting.current) return;
+    if (!engine || !lenis) { goTo(k); return; }
+    cutting.current = true;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const frames = (n: number) => new Promise<void>((r) => { const f = () => (--n <= 0 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); });
+    lenis.stop();
+    setCut({ k, progress: 0, open: false });
+    await frames(2);
+    setCut({ k, progress: 0, open: true });
+    await Promise.all([
+      engine.prepareChapter(k, (f) => setCut((c) => (c ? { ...c, progress: Math.max(c.progress, f) } : c))),
+      wait(750), // let the curtain close fully, and keep it up long enough to read
+    ]);
+    setCut((c) => (c ? { ...c, progress: 1 } : c));
+    lenis.scrollTo(CHAPTER_OFFSETS[k] * sectionPx(), { immediate: true, force: true });
+    engine.jumpProgress(k);
+    setChapter(k);
+    await frames(4);
+    await wait(350);
+    setCut((c) => (c ? { ...c, open: false } : c));
+    lenis.start();
+    await wait(900);
+    setCut(null);
+    cutting.current = false;
+  }, [chapter, goTo]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
@@ -168,7 +204,7 @@ export default function Experience() {
         <div className="brand"><span className="mark">✦</span><span>{SITE.name}</span></div>
         <nav className="hub" aria-label="Villa spaces">
           {CHAPTERS.map((c, i) => c.nav && (
-            <button key={c.id} className={chapter === i ? 'active' : ''} onClick={() => goTo(i)}>{c.nav}</button>
+            <button key={c.id} className={chapter === i ? 'active' : ''} onClick={() => cutTo(i)}>{c.nav}</button>
           ))}
         </nav>
         <div className="controls">
@@ -193,7 +229,7 @@ export default function Experience() {
       {entered && (
         <ol className="rail" aria-label="Tour progress">
           {CHAPTERS.map((c, i) => (
-            <li key={c.id}><button className={i === chapter ? 'active' : ''} onClick={() => goTo(i)} aria-label={c.title} /></li>
+            <li key={c.id}><button className={i === chapter ? 'active' : ''} onClick={() => cutTo(i)} aria-label={c.title} /></li>
           ))}
         </ol>
       )}
@@ -204,9 +240,7 @@ export default function Experience() {
           <p className="studio">{SITE.studio} presents</p>
           <h1>{SITE.name}</h1>
           <p className="tagline">{SITE.tagline}</p>
-          {status.phase === 'loading' ? (
-            <div className="loader"><div style={{ transform: `scaleX(${status.progress})` }} /><span>{status.label}</span></div>
-          ) : (
+          {loaderGone && (
             <div className="enter">
               <button className="primary" onClick={() => enter(true)}>Enter with sound</button>
               <button className="ghost" onClick={() => enter(false)}>Enter silently</button>
@@ -214,6 +248,9 @@ export default function Experience() {
           )}
         </div>
       )}
+
+      {cut && <SceneLoader kicker={CHAPTERS[cut.k].kicker} title={CHAPTERS[cut.k].title} progress={cut.progress} open={cut.open} />}
+      {!loaderGone && <Loader progress={status.progress} label={status.label} done={status.phase !== 'loading'} onGone={hideLoader} />}
 
       {info && entered && <div className="badge">{info.backend} · {info.tier} · {info.fps} fps</div>}
 

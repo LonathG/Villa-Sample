@@ -98,8 +98,8 @@ function applyLightmap(m: Material, src: Material): Material {
 
 const matName = (m: Material | Material[]) => (Array.isArray(m) ? m[0]?.name : m?.name) ?? '';
 
-export async function loadBundle(id: BundleId, tier: 'high' | 'low'): Promise<Object3D> {
-  const gltf = await loader.loadAsync(`/models/${id}.${tier}.glb`);
+export async function loadBundle(id: BundleId, tier: 'high' | 'low', onBytes?: (loaded: number, total: number) => void): Promise<Object3D> {
+  const gltf = await loader.loadAsync(`/models/${id}.${tier}.glb`, (e) => onBytes?.(e.loaded, e.total));
   const root = gltf.scene;
   root.name = `GLB_${id}`;
   const hide: Object3D[] = [];
