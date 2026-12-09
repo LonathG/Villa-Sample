@@ -1,0 +1,2658 @@
+{
+  "generated": "2026-12-09T00:00:18",
+  "source_blend": "villa_master.blend",
+  "blender": "5.0.1",
+  "coordinates": {
+    "units": "metres",
+    "blender": "Z-up, origin at plot SW corner, +X east, +Y north",
+    "gltf_three": "Y-up; three = (x_blender, z_blender, -y_blender). GLBs are already Y-up."
+  },
+  "decoders": {
+    "meshopt": "EXT_meshopt_compression -> GLTFLoader.setMeshoptDecoder(MeshoptDecoder)",
+    "textures": "EXT_texture_webp (KTX2 later when KTX-Software is installed)",
+    "texture_transform": "KHR_texture_transform on tiling materials (scale = 1 / tile metres on UV_World)"
+  },
+  "bundles": [
+    {
+      "bundle": "villa_shell",
+      "file": "exports/optimized/villa_shell.glb",
+      "raw_file": "exports/raw/villa_shell.glb",
+      "spaces": [
+        "ALL"
+      ],
+      "objects": 178,
+      "triangles": 5632,
+      "raw_bytes": 420532,
+      "optimized_bytes": 215420,
+      "cameras": [],
+      "placeholder": false
+    },
+    {
+      "bundle": "s01_exterior_entrance",
+      "file": "exports/optimized/s01_exterior_entrance.glb",
+      "raw_file": "exports/raw/s01_exterior_entrance.glb",
+      "spaces": [
+        "S01"
+      ],
+      "objects": 46,
+      "triangles": 106576,
+      "raw_bytes": 15210160,
+      "optimized_bytes": 2618684,
+      "cameras": [
+        "CAM_S01_Arrival_01",
+        "CAM_S01_Foyer_01",
+        "CAM_S01_FrontDoor_01",
+        "CAM_S01_Gate_01"
+      ],
+      "placeholder": false
+    },
+    {
+      "bundle": "s02_living",
+      "file": "exports/optimized/s02_living.glb",
+      "raw_file": "exports/raw/s02_living.glb",
+      "spaces": [
+        "S02"
+      ],
+      "objects": 50,
+      "triangles": 454595,
+      "raw_bytes": 27061092,
+      "optimized_bytes": 6167868,
+      "cameras": [
+        "CAM_S02_Living_Hero_01",
+        "CAM_S02_Living_Reference_01",
+        "CAM_S02_Living_ToPool_01"
+      ],
+      "placeholder": false
+    },
+    {
+      "bundle": "s08_pool_lounge",
+      "file": "exports/optimized/s08_pool_lounge.glb",
+      "raw_file": "exports/raw/s08_pool_lounge.glb",
+      "spaces": [
+        "S08"
+      ],
+      "objects": 63,
+      "triangles": 129102,
+      "raw_bytes": 2562176,
+      "optimized_bytes": 794416,
+      "cameras": [
+        "CAM_S08_Pool_Hero_01",
+        "CAM_S08_SunkenLounge_01",
+        "CAM_S08_Terrace_01"
+      ],
+      "placeholder": false
+    },
+    {
+      "bundle": "s03_dining_kitchen",
+      "file": "exports/optimized/s03_dining_kitchen.glb",
+      "raw_file": "exports/raw/s03_dining_kitchen.glb",
+      "spaces": [
+        "S03"
+      ],
+      "objects": 42,
+      "triangles": 101700,
+      "raw_bytes": 9574968,
+      "optimized_bytes": 1099556,
+      "cameras": [
+        "CAM_S03_DiningKitchen_01",
+        "CAM_S03_Dining_Hero_01",
+        "CAM_S03_Kitchen_Hero_01"
+      ],
+      "placeholder": false
+    },
+    {
+      "bundle": "s04_master_suite",
+      "file": "exports/optimized/s04_master_suite.glb",
+      "raw_file": "exports/raw/s04_master_suite.glb",
+      "spaces": [
+        "S04",
+        "S05"
+      ],
+      "objects": 65,
+      "triangles": 280953,
+      "raw_bytes": 26218672,
+      "optimized_bytes": 4027376,
+      "cameras": [
+        "CAM_S04_Master_Hero_01",
+        "CAM_S04_WalkIn_01",
+        "CAM_S05_MasterBath_01"
+      ],
+      "placeholder": false
+    },
+    {
+      "bundle": "s06_bedrooms",
+      "file": "exports/optimized/s06_bedrooms.glb",
+      "raw_file": "exports/raw/s06_bedrooms.glb",
+      "spaces": [
+        "S06"
+      ],
+      "objects": 18,
+      "triangles": 126,
+      "raw_bytes": 20084,
+      "optimized_bytes": 16564,
+      "cameras": [
+        "CAM_S06_Bedroom2_01"
+      ],
+      "placeholder": true
+    },
+    {
+      "bundle": "s07_media_study",
+      "file": "exports/optimized/s07_media_study.glb",
+      "raw_file": "exports/raw/s07_media_study.glb",
+      "spaces": [
+        "S07"
+      ],
+      "objects": 4,
+      "triangles": 28,
+      "raw_bytes": 5824,
+      "optimized_bytes": 6304,
+      "cameras": [
+        "CAM_S07_Media_01"
+      ],
+      "placeholder": true
+    }
+  ],
+  "totals": {
+    "triangles": 1078712,
+    "optimized_bytes": 14946188
+  },
+  "cameras": [
+    {
+      "name": "CAM_S01_Arrival_01",
+      "space": "S01",
+      "blender": {
+        "position": [
+          17.75,
+          1.2,
+          1.15
+        ],
+        "target": [
+          17.75,
+          11.0,
+          2.0
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "three": {
+        "position": [
+          17.75,
+          1.15,
+          -1.2
+        ],
+        "target": [
+          17.75,
+          2.0,
+          -11.0
+        ],
+        "forward": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "lens_mm": 24.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 73.74,
+      "shift_x": 0.0,
+      "shift_y": 0.0578
+    },
+    {
+      "name": "CAM_S01_Foyer_01",
+      "space": "S01",
+      "blender": {
+        "position": [
+          17.75,
+          11.75,
+          1.6
+        ],
+        "target": [
+          17.75,
+          20.0,
+          1.5
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "three": {
+        "position": [
+          17.75,
+          1.6,
+          -11.75
+        ],
+        "target": [
+          17.75,
+          1.5,
+          -20.0
+        ],
+        "forward": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.0067
+    },
+    {
+      "name": "CAM_S01_FrontDoor_01",
+      "space": "S01",
+      "blender": {
+        "position": [
+          17.75,
+          9.15,
+          1.6
+        ],
+        "target": [
+          17.75,
+          11.0,
+          1.8
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "three": {
+        "position": [
+          17.75,
+          1.6,
+          -9.15
+        ],
+        "target": [
+          17.75,
+          1.8,
+          -11.0
+        ],
+        "forward": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": 0.0601
+    },
+    {
+      "name": "CAM_S01_Gate_01",
+      "space": "S01",
+      "blender": {
+        "position": [
+          17.75,
+          -3.0,
+          1.15
+        ],
+        "target": [
+          17.75,
+          11.0,
+          1.9
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -0.0
+        ]
+      },
+      "three": {
+        "position": [
+          17.75,
+          1.15,
+          3.0
+        ],
+        "target": [
+          17.75,
+          1.9,
+          -11.0
+        ],
+        "forward": [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      },
+      "lens_mm": 24.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 73.74,
+      "shift_x": 0.0,
+      "shift_y": 0.0357
+    },
+    {
+      "name": "CAM_S02_Living_Hero_01",
+      "space": "S02",
+      "blender": {
+        "position": [
+          14.4,
+          20.0,
+          1.55
+        ],
+        "target": [
+          9.0,
+          15.0,
+          1.3
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          132.7974
+        ]
+      },
+      "three": {
+        "position": [
+          14.4,
+          1.55,
+          -20.0
+        ],
+        "target": [
+          9.0,
+          1.3,
+          -15.0
+        ],
+        "forward": [
+          -0.7338,
+          0.0,
+          0.6794
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.0189
+    },
+    {
+      "name": "CAM_S02_Living_Reference_01",
+      "space": "S02",
+      "blender": {
+        "position": [
+          11.7,
+          20.36,
+          1.2
+        ],
+        "target": [
+          10.2485,
+          14.5382,
+          1.2
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          166.0
+        ]
+      },
+      "three": {
+        "position": [
+          11.7,
+          1.2,
+          -20.36
+        ],
+        "target": [
+          10.2485,
+          1.2,
+          -14.5382
+        ],
+        "forward": [
+          -0.2419,
+          0.0,
+          0.9703
+        ]
+      },
+      "lens_mm": 14.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 104.25,
+      "shift_x": 0.0,
+      "shift_y": 0.05
+    },
+    {
+      "name": "CAM_S02_Living_ToPool_01",
+      "space": "S02",
+      "blender": {
+        "position": [
+          10.0,
+          19.8,
+          1.55
+        ],
+        "target": [
+          16.0,
+          8.0,
+          1.2
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          -0.0,
+          -153.0478
+        ]
+      },
+      "three": {
+        "position": [
+          10.0,
+          1.55,
+          -19.8
+        ],
+        "target": [
+          16.0,
+          1.2,
+          -8.0
+        ],
+        "forward": [
+          0.4532,
+          -0.0,
+          0.8914
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.0147
+    },
+    {
+      "name": "CAM_S03_DiningKitchen_01",
+      "space": "S03",
+      "blender": {
+        "position": [
+          16.2,
+          19.9,
+          1.55
+        ],
+        "target": [
+          24.0,
+          15.5,
+          1.1
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -119.4275
+        ]
+      },
+      "three": {
+        "position": [
+          16.2,
+          1.55,
+          -19.9
+        ],
+        "target": [
+          24.0,
+          1.1,
+          -15.5
+        ],
+        "forward": [
+          0.871,
+          0.0,
+          0.4913
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.0279
+    },
+    {
+      "name": "CAM_S03_Dining_Hero_01",
+      "space": "S03",
+      "blender": {
+        "position": [
+          15.35,
+          20.3,
+          1.25
+        ],
+        "target": [
+          19.8089,
+          16.2852,
+          1.25
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          228.0
+        ]
+      },
+      "three": {
+        "position": [
+          15.35,
+          1.25,
+          -20.3
+        ],
+        "target": [
+          19.8089,
+          1.25,
+          -16.2852
+        ],
+        "forward": [
+          0.7431,
+          0.0,
+          0.6691
+        ]
+      },
+      "lens_mm": 16.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 96.73,
+      "shift_x": 0.0,
+      "shift_y": 0.05
+    },
+    {
+      "name": "CAM_S03_Kitchen_Hero_01",
+      "space": "S03",
+      "blender": {
+        "position": [
+          20.3,
+          14.75,
+          1.3
+        ],
+        "target": [
+          24.6881,
+          18.842,
+          1.3
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          313.0
+        ]
+      },
+      "three": {
+        "position": [
+          20.3,
+          1.3,
+          -14.75
+        ],
+        "target": [
+          24.6881,
+          1.3,
+          -18.842
+        ],
+        "forward": [
+          0.7314,
+          0.0,
+          -0.682
+        ]
+      },
+      "lens_mm": 17.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 93.27,
+      "shift_x": 0.0,
+      "shift_y": 0.05
+    },
+    {
+      "name": "CAM_S04_Master_Hero_01",
+      "space": "S04",
+      "blender": {
+        "position": [
+          6.95,
+          25.95,
+          1.4
+        ],
+        "target": [
+          2.5,
+          25.5,
+          1.0
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          132.3162
+        ]
+      },
+      "three": {
+        "position": [
+          6.95,
+          1.4,
+          -25.95
+        ],
+        "target": [
+          2.5,
+          1.0,
+          -25.5
+        ],
+        "forward": [
+          -0.7394,
+          0.0,
+          0.6732
+        ]
+      },
+      "lens_mm": 18.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 90.0,
+      "shift_x": 0.0,
+      "shift_y": -0.0497
+    },
+    {
+      "name": "CAM_S04_WalkIn_01",
+      "space": "S04",
+      "blender": {
+        "position": [
+          3.0,
+          20.95,
+          1.5
+        ],
+        "target": [
+          3.9298,
+          15.0225,
+          1.5
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -171.0851
+        ]
+      },
+      "three": {
+        "position": [
+          3.0,
+          1.5,
+          -20.95
+        ],
+        "target": [
+          3.9298,
+          1.5,
+          -15.0225
+        ],
+        "forward": [
+          0.155,
+          0.0,
+          0.9879
+        ]
+      },
+      "lens_mm": 14.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 104.25,
+      "shift_x": 0.0,
+      "shift_y": -0.0603
+    },
+    {
+      "name": "CAM_S05_MasterBath_01",
+      "space": "S05",
+      "blender": {
+        "position": [
+          3.3,
+          18.05,
+          1.55
+        ],
+        "target": [
+          1.7777,
+          12.2463,
+          1.55
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          165.3027
+        ]
+      },
+      "three": {
+        "position": [
+          3.3,
+          1.55,
+          -18.05
+        ],
+        "target": [
+          1.7777,
+          1.55,
+          -12.2463
+        ],
+        "forward": [
+          -0.2537,
+          0.0,
+          0.9673
+        ]
+      },
+      "lens_mm": 14.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 104.25,
+      "shift_x": 0.0,
+      "shift_y": -0.0678
+    },
+    {
+      "name": "CAM_S06_Bedroom2_01",
+      "space": "S06",
+      "blender": {
+        "position": [
+          30.3,
+          16.6,
+          1.55
+        ],
+        "target": [
+          34.0,
+          19.5,
+          1.0
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -51.9112
+        ]
+      },
+      "three": {
+        "position": [
+          30.3,
+          1.55,
+          -16.6
+        ],
+        "target": [
+          34.0,
+          1.0,
+          -19.5
+        ],
+        "forward": [
+          0.7871,
+          0.0,
+          -0.6169
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.065
+    },
+    {
+      "name": "CAM_S07_Media_01",
+      "space": "S07",
+      "blender": {
+        "position": [
+          30.3,
+          9.5,
+          1.4
+        ],
+        "target": [
+          33.5,
+          13.5,
+          1.0
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          -0.0,
+          -38.6598
+        ]
+      },
+      "three": {
+        "position": [
+          30.3,
+          1.4,
+          -9.5
+        ],
+        "target": [
+          33.5,
+          1.0,
+          -13.5
+        ],
+        "forward": [
+          0.6247,
+          -0.0,
+          -0.7809
+        ]
+      },
+      "lens_mm": 22.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 78.58,
+      "shift_x": 0.0,
+      "shift_y": -0.0477
+    },
+    {
+      "name": "CAM_S08_Pool_Hero_01",
+      "space": "S08",
+      "blender": {
+        "position": [
+          7.9,
+          12.8,
+          1.6
+        ],
+        "target": [
+          13.0,
+          6.5,
+          0.4
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -141.009
+        ]
+      },
+      "three": {
+        "position": [
+          7.9,
+          1.6,
+          -12.8
+        ],
+        "target": [
+          13.0,
+          0.4,
+          -6.5
+        ],
+        "forward": [
+          0.6292,
+          0.0,
+          0.7772
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.0822
+    },
+    {
+      "name": "CAM_S08_SunkenLounge_01",
+      "space": "S08",
+      "blender": {
+        "position": [
+          19.6,
+          9.0,
+          1.5
+        ],
+        "target": [
+          23.5,
+          12.2,
+          0.0
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          -50.6307
+        ]
+      },
+      "three": {
+        "position": [
+          19.6,
+          1.5,
+          -9.0
+        ],
+        "target": [
+          23.5,
+          0.0,
+          -12.2
+        ],
+        "forward": [
+          0.7731,
+          0.0,
+          -0.6343
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.1652
+    },
+    {
+      "name": "CAM_S08_Terrace_01",
+      "space": "S08",
+      "blender": {
+        "position": [
+          22.8,
+          26.6,
+          1.7
+        ],
+        "target": [
+          13.0,
+          22.5,
+          0.8
+        ],
+        "rotation_euler_deg": [
+          90.0,
+          0.0,
+          112.7028
+        ]
+      },
+      "three": {
+        "position": [
+          22.8,
+          1.7,
+          -26.6
+        ],
+        "target": [
+          13.0,
+          0.8,
+          -22.5
+        ],
+        "forward": [
+          -0.9225,
+          0.0,
+          0.386
+        ]
+      },
+      "lens_mm": 20.0,
+      "sensor_width_mm": 36.0,
+      "hfov_deg": 83.97,
+      "shift_x": 0.0,
+      "shift_y": -0.0471
+    }
+  ],
+  "camera_notes": "Blender cameras are level with vertical lens shift (shift_y, fraction of sensor width). In three.js use PerspectiveCamera.setViewOffset or aim at 'target' directly. hfov is horizontal (sensor fit horizontal, 36 mm).",
+  "camera_path": [
+    {
+      "name": "HLP_PATH_010",
+      "pos": [
+        17.75,
+        -3.0,
+        1.15
+      ],
+      "look": [
+        17.75,
+        11.0,
+        1.9
+      ],
+      "chapter": "arrival",
+      "next_segment": {
+        "from": 0,
+        "to": 1,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_020",
+      "pos": [
+        17.75,
+        1.2,
+        1.15
+      ],
+      "look": [
+        17.75,
+        11.0,
+        2.0
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 1,
+        "to": 2,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_030",
+      "pos": [
+        25.9,
+        2.2,
+        1.15
+      ],
+      "look": [
+        26.0,
+        8.0,
+        1.5
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 2,
+        "to": 3,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_040",
+      "pos": [
+        26.0,
+        5.9,
+        1.6
+      ],
+      "look": [
+        23.0,
+        10.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 3,
+        "to": 4,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_050",
+      "pos": [
+        25.65,
+        9.45,
+        1.6
+      ],
+      "look": [
+        18.0,
+        10.6,
+        1.7
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 4,
+        "to": 5,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_060",
+      "pos": [
+        21.9,
+        9.4,
+        1.6
+      ],
+      "look": [
+        17.9,
+        11.0,
+        1.7
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 5,
+        "to": 6,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_070",
+      "pos": [
+        18.0,
+        9.3,
+        1.6
+      ],
+      "look": [
+        17.75,
+        11.0,
+        1.75
+      ],
+      "chapter": "front_door",
+      "next_segment": {
+        "from": 6,
+        "to": 7,
+        "blocked_by": [],
+        "passes": [
+          "STR_S01_FrontDoor_Leaf_01"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_080",
+      "pos": [
+        18.0,
+        11.9,
+        1.6
+      ],
+      "look": [
+        17.75,
+        20.0,
+        1.5
+      ],
+      "chapter": "foyer",
+      "next_segment": {
+        "from": 7,
+        "to": 8,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_090",
+      "pos": [
+        17.2,
+        15.2,
+        1.6
+      ],
+      "look": [
+        11.0,
+        17.5,
+        1.4
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 8,
+        "to": 9,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_100",
+      "pos": [
+        15.2,
+        15.9,
+        1.6
+      ],
+      "look": [
+        14.6,
+        19.0,
+        1.5
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 9,
+        "to": 10,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_110",
+      "pos": [
+        14.6,
+        19.7,
+        1.6
+      ],
+      "look": [
+        9.0,
+        15.5,
+        1.3
+      ],
+      "chapter": "living",
+      "next_segment": {
+        "from": 10,
+        "to": 11,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_120",
+      "pos": [
+        15.4,
+        20.1,
+        1.6
+      ],
+      "look": [
+        19.8,
+        16.3,
+        1.2
+      ],
+      "chapter": "dining",
+      "next_segment": {
+        "from": 11,
+        "to": 12,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_130",
+      "pos": [
+        20.6,
+        20.0,
+        1.6
+      ],
+      "look": [
+        23.0,
+        16.0,
+        1.2
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 12,
+        "to": 13,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_140",
+      "pos": [
+        20.6,
+        14.9,
+        1.6
+      ],
+      "look": [
+        24.7,
+        18.8,
+        1.2
+      ],
+      "chapter": "kitchen",
+      "next_segment": {
+        "from": 13,
+        "to": 14,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_150",
+      "pos": [
+        20.6,
+        20.0,
+        1.6
+      ],
+      "look": [
+        14.0,
+        19.8,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 14,
+        "to": 15,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_160",
+      "pos": [
+        8.2,
+        19.8,
+        1.6
+      ],
+      "look": [
+        8.2,
+        15.75,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 15,
+        "to": 16,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_170",
+      "pos": [
+        8.2,
+        15.75,
+        1.6
+      ],
+      "look": [
+        5.0,
+        15.75,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 16,
+        "to": 17,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_180",
+      "pos": [
+        6.1,
+        15.75,
+        1.6
+      ],
+      "look": [
+        6.0,
+        21.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 17,
+        "to": 18,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_190",
+      "pos": [
+        6.0,
+        20.6,
+        1.6
+      ],
+      "look": [
+        6.0,
+        23.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 18,
+        "to": 19,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_I01_02"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_200",
+      "pos": [
+        6.0,
+        21.7,
+        1.6
+      ],
+      "look": [
+        6.9,
+        22.4,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 19,
+        "to": 20,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_210",
+      "pos": [
+        6.85,
+        21.95,
+        1.6
+      ],
+      "look": [
+        6.8,
+        23.5,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 20,
+        "to": 21,
+        "blocked_by": [],
+        "passes": [
+          "FUR_S04_CurtainSheer_05"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_220",
+      "pos": [
+        6.8,
+        22.6,
+        1.6
+      ],
+      "look": [
+        6.7,
+        24.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 21,
+        "to": 22,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_230",
+      "pos": [
+        6.7,
+        23.75,
+        1.6
+      ],
+      "look": [
+        2.4,
+        24.6,
+        0.9
+      ],
+      "chapter": "master",
+      "next_segment": {
+        "from": 22,
+        "to": 23,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_240",
+      "pos": [
+        6.8,
+        22.6,
+        1.6
+      ],
+      "look": [
+        6.85,
+        21.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 23,
+        "to": 24,
+        "blocked_by": [],
+        "passes": [
+          "FUR_S04_CurtainSheer_05"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_250",
+      "pos": [
+        6.85,
+        21.95,
+        1.6
+      ],
+      "look": [
+        6.0,
+        21.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 24,
+        "to": 25,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_260",
+      "pos": [
+        6.0,
+        21.7,
+        1.6
+      ],
+      "look": [
+        6.0,
+        18.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 25,
+        "to": 26,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_I01_02"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_270",
+      "pos": [
+        6.0,
+        20.6,
+        1.6
+      ],
+      "look": [
+        6.1,
+        15.75,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 26,
+        "to": 27,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_280",
+      "pos": [
+        6.1,
+        15.75,
+        1.6
+      ],
+      "look": [
+        9.0,
+        15.75,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 27,
+        "to": 28,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_290",
+      "pos": [
+        8.2,
+        15.75,
+        1.6
+      ],
+      "look": [
+        8.2,
+        19.8,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 28,
+        "to": 29,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_300",
+      "pos": [
+        8.2,
+        19.8,
+        1.6
+      ],
+      "look": [
+        20.6,
+        20.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 29,
+        "to": 30,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_310",
+      "pos": [
+        20.6,
+        20.0,
+        1.6
+      ],
+      "look": [
+        21.0,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 30,
+        "to": 31,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_320",
+      "pos": [
+        21.0,
+        15.3,
+        1.6
+      ],
+      "look": [
+        28.0,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 31,
+        "to": 32,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_330",
+      "pos": [
+        26.7,
+        15.3,
+        1.6
+      ],
+      "look": [
+        29.0,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 32,
+        "to": 33,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_340",
+      "pos": [
+        29.0,
+        15.3,
+        1.6
+      ],
+      "look": [
+        29.0,
+        17.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 33,
+        "to": 34,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_350",
+      "pos": [
+        29.0,
+        16.95,
+        1.6
+      ],
+      "look": [
+        31.0,
+        17.2,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 34,
+        "to": 35,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_E05_02"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_360",
+      "pos": [
+        30.6,
+        16.95,
+        1.6
+      ],
+      "look": [
+        34.0,
+        19.5,
+        1.0
+      ],
+      "chapter": "bedrooms",
+      "next_segment": {
+        "from": 35,
+        "to": 36,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_E05_02"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_370",
+      "pos": [
+        29.0,
+        16.95,
+        1.6
+      ],
+      "look": [
+        29.0,
+        13.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 36,
+        "to": 37,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_380",
+      "pos": [
+        29.0,
+        13.3,
+        1.6
+      ],
+      "look": [
+        31.0,
+        13.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 37,
+        "to": 38,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_E05_03"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_390",
+      "pos": [
+        30.5,
+        13.3,
+        1.6
+      ],
+      "look": [
+        33.5,
+        11.0,
+        1.0
+      ],
+      "chapter": "amenities",
+      "next_segment": {
+        "from": 38,
+        "to": 39,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_E05_03"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_400",
+      "pos": [
+        29.0,
+        13.3,
+        1.6
+      ],
+      "look": [
+        29.0,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 39,
+        "to": 40,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_410",
+      "pos": [
+        29.0,
+        15.3,
+        1.6
+      ],
+      "look": [
+        26.7,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 40,
+        "to": 41,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_420",
+      "pos": [
+        26.7,
+        15.3,
+        1.6
+      ],
+      "look": [
+        21.0,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 41,
+        "to": 42,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_430",
+      "pos": [
+        21.0,
+        15.3,
+        1.6
+      ],
+      "look": [
+        21.0,
+        21.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 42,
+        "to": 43,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_440",
+      "pos": [
+        21.0,
+        19.9,
+        1.6
+      ],
+      "look": [
+        21.0,
+        23.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 43,
+        "to": 44,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_Glass_G01_01"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_450",
+      "pos": [
+        22.6,
+        24.3,
+        1.6
+      ],
+      "look": [
+        13.0,
+        22.5,
+        1.0
+      ],
+      "chapter": "terrace",
+      "next_segment": {
+        "from": 44,
+        "to": 45,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_460",
+      "pos": [
+        21.0,
+        21.4,
+        1.6
+      ],
+      "look": [
+        21.0,
+        19.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 45,
+        "to": 46,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_Glass_G01_01"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_470",
+      "pos": [
+        21.0,
+        19.9,
+        1.6
+      ],
+      "look": [
+        21.0,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 46,
+        "to": 47,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_480",
+      "pos": [
+        21.0,
+        15.3,
+        1.6
+      ],
+      "look": [
+        26.7,
+        15.3,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 47,
+        "to": 48,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_490",
+      "pos": [
+        26.7,
+        15.3,
+        1.6
+      ],
+      "look": [
+        26.7,
+        12.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 48,
+        "to": 49,
+        "blocked_by": [],
+        "passes": [
+          "ARC_ALL_DoorLeaf_G02_04"
+        ]
+      }
+    },
+    {
+      "name": "HLP_PATH_500",
+      "pos": [
+        26.7,
+        13.6,
+        1.6
+      ],
+      "look": [
+        26.6,
+        9.0,
+        1.6
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 49,
+        "to": 50,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_510",
+      "pos": [
+        26.6,
+        10.4,
+        1.6
+      ],
+      "look": [
+        25.6,
+        7.2,
+        1.5
+      ],
+      "chapter": null,
+      "next_segment": {
+        "from": 50,
+        "to": 51,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_520",
+      "pos": [
+        25.6,
+        7.2,
+        1.6
+      ],
+      "look": [
+        12.0,
+        7.0,
+        0.3
+      ],
+      "chapter": "pool",
+      "next_segment": {
+        "from": 51,
+        "to": 52,
+        "blocked_by": [],
+        "passes": []
+      }
+    },
+    {
+      "name": "HLP_PATH_530",
+      "pos": [
+        26.3,
+        9.1,
+        1.45
+      ],
+      "look": [
+        22.0,
+        12.3,
+        -0.1
+      ],
+      "chapter": "booking",
+      "next_segment": null
+    }
+  ],
+  "camera_path_notes": {
+    "eye_height": 1.6,
+    "door_note": "Front door pivots 0.5 m from the west jamb; pass through the 1.5 m east side (x = 18.0).",
+    "glazing_note": "Segments through G01 (terrace) and kitchen/living glass assume sliding panels open; the route uses real doors where they exist.",
+    "doors_to_open": [
+      "ARC_ALL_DoorLeaf_E05_02",
+      "ARC_ALL_DoorLeaf_E05_03",
+      "ARC_ALL_DoorLeaf_G02_04",
+      "ARC_ALL_DoorLeaf_I01_02",
+      "STR_S01_FrontDoor_Leaf_01"
+    ],
+    "blocked_segments": 0
+  },
+  "front_door": {
+    "node": "STR_S01_FrontDoor_Pivot_01",
+    "leaf": "STR_S01_FrontDoor_Leaf_01",
+    "bundle": "s01_exterior_entrance",
+    "origin": "pivot node sits on the hinge axis; animate its rotation (the leaf child is quantized)",
+    "pivot_xy_blender": [
+      17.25,
+      11.125
+    ],
+    "axis": "z (Blender) = y (three)",
+    "open_angle_deg": 92,
+    "swing": "in (rotate +Z in Blender, i.e. +Y in three.js)",
+    "pass_through_x": 18.0
+  },
+  "planting_anchors": [
+    {
+      "name": "HLP_S01_Plant_Hedge_05",
+      "kind": "hedge",
+      "height_m": 1.6,
+      "radius_m": 0.5,
+      "bed": "Street",
+      "blender": [
+        9.0,
+        -0.8,
+        -0.45
+      ],
+      "three": [
+        9.0,
+        -0.45,
+        0.8
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_Hedge_06",
+      "kind": "hedge",
+      "height_m": 1.6,
+      "radius_m": 0.5,
+      "bed": "Street",
+      "blender": [
+        4.0,
+        -0.8,
+        -0.45
+      ],
+      "three": [
+        4.0,
+        -0.45,
+        0.8
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_Hedge_07",
+      "kind": "hedge",
+      "height_m": 1.6,
+      "radius_m": 0.5,
+      "bed": "Street",
+      "blender": [
+        25.5,
+        -0.8,
+        -0.45
+      ],
+      "three": [
+        25.5,
+        -0.45,
+        0.8
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_Palm_01",
+      "kind": "palm",
+      "height_m": 6.5,
+      "radius_m": 2.4,
+      "bed": "Street",
+      "blender": [
+        14.6,
+        -1.3,
+        -0.45
+      ],
+      "three": [
+        14.6,
+        -0.45,
+        1.3
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_Palm_02",
+      "kind": "palm",
+      "height_m": 6.0,
+      "radius_m": 2.4,
+      "bed": "Street",
+      "blender": [
+        20.9,
+        -1.3,
+        -0.45
+      ],
+      "three": [
+        20.9,
+        -0.45,
+        1.3
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_ShrubMass_03",
+      "kind": "shrub_mass",
+      "height_m": 1.3,
+      "radius_m": 0.9,
+      "bed": "Street",
+      "blender": [
+        13.0,
+        -0.9,
+        -0.45
+      ],
+      "three": [
+        13.0,
+        -0.45,
+        0.9
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_ShrubMass_04",
+      "kind": "shrub_mass",
+      "height_m": 1.3,
+      "radius_m": 0.9,
+      "bed": "Street",
+      "blender": [
+        22.4,
+        -0.9,
+        -0.45
+      ],
+      "three": [
+        22.4,
+        -0.45,
+        0.9
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_TropicalFeature_08",
+      "kind": "tropical_feature",
+      "height_m": 2.6,
+      "radius_m": 0.9,
+      "bed": "EntrancePlanter",
+      "blender": [
+        14.7,
+        10.3,
+        0.56
+      ],
+      "three": [
+        14.7,
+        0.56,
+        -10.3
+      ]
+    },
+    {
+      "name": "HLP_S01_Plant_TropicalFeature_09",
+      "kind": "tropical_feature",
+      "height_m": 2.4,
+      "radius_m": 0.9,
+      "bed": "EntrancePlanter",
+      "blender": [
+        20.8,
+        10.3,
+        0.56
+      ],
+      "three": [
+        20.8,
+        0.56,
+        -10.3
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Hedge_12",
+      "kind": "hedge",
+      "height_m": 0.6,
+      "radius_m": 0.35,
+      "bed": "Spill_Lawn_West",
+      "blender": [
+        9.4,
+        4.4,
+        0.09
+      ],
+      "three": [
+        9.4,
+        0.09,
+        -4.4
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Hedge_13",
+      "kind": "hedge",
+      "height_m": 0.6,
+      "radius_m": 0.35,
+      "bed": "Spill_Lawn_East",
+      "blender": [
+        26.0,
+        4.4,
+        0.09
+      ],
+      "three": [
+        26.0,
+        0.09,
+        -4.4
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Hedge_17",
+      "kind": "hedge",
+      "height_m": 1.2,
+      "radius_m": 0.5,
+      "bed": "Lawn",
+      "blender": [
+        15.0,
+        27.3,
+        -0.15
+      ],
+      "three": [
+        15.0,
+        -0.15,
+        -27.3
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_01",
+      "kind": "palm",
+      "height_m": 6.5,
+      "radius_m": 2.5,
+      "bed": "North_West",
+      "blender": [
+        8.5,
+        22.0,
+        0.19
+      ],
+      "three": [
+        8.5,
+        0.19,
+        -22.0
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_02",
+      "kind": "palm",
+      "height_m": 7.5,
+      "radius_m": 2.5,
+      "bed": "North_West",
+      "blender": [
+        8.5,
+        25.4,
+        0.19
+      ],
+      "three": [
+        8.5,
+        0.19,
+        -25.4
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_04",
+      "kind": "palm",
+      "height_m": 7.0,
+      "radius_m": 2.5,
+      "bed": "North_East",
+      "blender": [
+        23.0,
+        25.3,
+        0.19
+      ],
+      "three": [
+        23.0,
+        0.19,
+        -25.3
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_05",
+      "kind": "palm",
+      "height_m": 6.0,
+      "radius_m": 2.5,
+      "bed": "North_East",
+      "blender": [
+        26.6,
+        22.2,
+        0.19
+      ],
+      "three": [
+        26.6,
+        0.19,
+        -22.2
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_10",
+      "kind": "palm",
+      "height_m": 7.0,
+      "radius_m": 2.4,
+      "bed": "Court_East",
+      "blender": [
+        26.9,
+        13.0,
+        0.29
+      ],
+      "three": [
+        26.9,
+        0.29,
+        -13.0
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_14",
+      "kind": "palm",
+      "height_m": 7.0,
+      "radius_m": 2.5,
+      "bed": "Lawn",
+      "blender": [
+        3.0,
+        2.2,
+        -0.15
+      ],
+      "three": [
+        3.0,
+        -0.15,
+        -2.2
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_15",
+      "kind": "palm",
+      "height_m": 6.0,
+      "radius_m": 2.2,
+      "bed": "Lawn",
+      "blender": [
+        5.6,
+        1.4,
+        -0.15
+      ],
+      "three": [
+        5.6,
+        -0.15,
+        -1.4
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_19",
+      "kind": "palm",
+      "height_m": 7.5,
+      "radius_m": 2.5,
+      "bed": "Lawn",
+      "blender": [
+        35.3,
+        24.0,
+        -0.15
+      ],
+      "three": [
+        35.3,
+        -0.15,
+        -24.0
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_Palm_20",
+      "kind": "palm",
+      "height_m": 6.5,
+      "radius_m": 2.3,
+      "bed": "Lawn",
+      "blender": [
+        31.5,
+        27.3,
+        -0.15
+      ],
+      "three": [
+        31.5,
+        -0.15,
+        -27.3
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_03",
+      "kind": "shrub_mass",
+      "height_m": 1.4,
+      "radius_m": 0.7,
+      "bed": "North_West",
+      "blender": [
+        8.5,
+        23.7,
+        0.19
+      ],
+      "three": [
+        8.5,
+        0.19,
+        -23.7
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_06",
+      "kind": "shrub_mass",
+      "height_m": 1.5,
+      "radius_m": 1.2,
+      "bed": "North_East",
+      "blender": [
+        24.6,
+        23.0,
+        0.19
+      ],
+      "three": [
+        24.6,
+        0.19,
+        -23.0
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_07",
+      "kind": "shrub_mass",
+      "height_m": 1.2,
+      "radius_m": 0.9,
+      "bed": "North_East",
+      "blender": [
+        26.8,
+        25.4,
+        0.19
+      ],
+      "three": [
+        26.8,
+        0.19,
+        -25.4
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_08",
+      "kind": "shrub_mass",
+      "height_m": 1.0,
+      "radius_m": 0.7,
+      "bed": "Court_West",
+      "blender": [
+        8.35,
+        10.3,
+        0.29
+      ],
+      "three": [
+        8.35,
+        0.29,
+        -10.3
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_09",
+      "kind": "shrub_mass",
+      "height_m": 1.2,
+      "radius_m": 0.6,
+      "bed": "Court_West",
+      "blender": [
+        8.35,
+        13.1,
+        0.29
+      ],
+      "three": [
+        8.35,
+        0.29,
+        -13.1
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_11",
+      "kind": "shrub_mass",
+      "height_m": 1.3,
+      "radius_m": 0.8,
+      "bed": "Court_East",
+      "blender": [
+        26.9,
+        10.4,
+        0.29
+      ],
+      "three": [
+        26.9,
+        0.29,
+        -10.4
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_16",
+      "kind": "shrub_mass",
+      "height_m": 1.6,
+      "radius_m": 0.6,
+      "bed": "Lawn",
+      "blender": [
+        0.8,
+        13.0,
+        -0.15
+      ],
+      "three": [
+        0.8,
+        -0.15,
+        -13.0
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_18",
+      "kind": "shrub_mass",
+      "height_m": 1.6,
+      "radius_m": 0.6,
+      "bed": "Lawn",
+      "blender": [
+        35.3,
+        14.0,
+        -0.15
+      ],
+      "three": [
+        35.3,
+        -0.15,
+        -14.0
+      ]
+    },
+    {
+      "name": "HLP_S08_Plant_ShrubMass_21",
+      "kind": "shrub_mass",
+      "height_m": 1.4,
+      "radius_m": 0.7,
+      "bed": "Lawn",
+      "blender": [
+        4.5,
+        27.3,
+        -0.15
+      ],
+      "three": [
+        4.5,
+        -0.15,
+        -27.3
+      ]
+    }
+  ],
+  "planting_notes": "Also present in s08_pool_lounge.glb as empty nodes (HLP_S08_Plant_*) with userData kind/height_m/radius_m/bed.",
+  "materials": {
+    "modes": {
+      "factor": [
+        "M_FAB_Cotton_White",
+        "M_FAB_Velvet_Greige",
+        "M_FAB_Velvet_OliveDeep",
+        "M_LND_Lawn_Base",
+        "M_LND_Soil_Dark",
+        "M_PLS_Lime_Warm",
+        "M_PLS_Microcement_Sand",
+        "M_PLS_Render_Sand",
+        "M_POOL_Sukabumi_Green",
+        "M_RF_Ceiling_Timber",
+        "M_STN_Andesite_Rough",
+        "M_STN_Basalt_Flamed",
+        "M_STN_Limestone_Coping",
+        "M_STN_Terrazzo_Warm",
+        "M_STN_Travertine_Honed",
+        "M_STN_Travertine_VeinCut",
+        "M_WD_Oak_Natural",
+        "M_WD_Teak_Oiled",
+        "M_WD_Teak_Weathered",
+        "M_WD_Walnut_Dark"
+      ],
+      "flat": [
+        "M_CER_Glaze_Ivory",
+        "M_CER_Glaze_Sage",
+        "M_CER_Sanitary_Gloss",
+        "M_CER_StoneResin_White",
+        "M_EMI_Fire_Embers",
+        "M_EMI_LED_3000K",
+        "M_EMI_Warm_2700K",
+        "M_FAB_Canvas_Ecru",
+        "M_FAB_Knit_Charcoal",
+        "M_FAB_Knit_Oatmeal",
+        "M_FAB_Outdoor_Olive",
+        "M_FAB_Outdoor_Sand",
+        "M_FAB_Rug_Foyer",
+        "M_FAB_Throw_Knit",
+        "M_GLS_Black_Ceramic",
+        "M_GLS_Clear_Glazing",
+        "M_GLS_Globe_Opal",
+        "M_GLS_Mirror",
+        "M_GLS_Smoked_Top",
+        "M_MTL_Brass_Satin",
+        "M_MTL_Bronze_Brushed",
+        "M_MTL_Gold_Leaf",
+        "M_MTL_Stainless_Satin",
+        "M_MTL_Steel_Black_Satin",
+        "M_PAP_Book_Covers",
+        "M_PAP_Book_Covers_Sand",
+        "M_PAP_Book_Pages",
+        "M_PLS_Render_Wall",
+        "M_PNT_Lacquer_Greige",
+        "M_STN_Firebox_Black",
+        "M_STN_Ledgestone_Grey",
+        "M_STN_Ledgestone_Sand",
+        "M_STN_Ledgestone_Umber",
+        "M_STN_Ledgestone_Warm",
+        "M_STN_Street_Paving",
+        "M_WD_Rattan_Woven",
+        "M_WD_Teak_Backing",
+        "M_WTR_Pool"
+      ],
+      "image": [
+        "M_VEG_AnthuriumBotany01_Main",
+        "M_VEG_CalatheaOrbifolia01_Main",
+        "M_VEG_Fern02_Main",
+        "M_VEG_PachiraAquatica01_Bark",
+        "M_VEG_PachiraAquatica01_Leaves",
+        "M_VEG_PottedPlant01_Leaves",
+        "M_VEG_PottedPlant01_Pot",
+        "M_VEG_PottedPlant02_Leaves",
+        "M_VEG_PottedPlant02_Pot",
+        "M_VEG_PottedPlant04_Main"
+      ],
+      "object": [
+        "M_ART_Canvas_GoldStone",
+        "M_FAB_Rug_Wool",
+        "M_STN_Limestone_Feature",
+        "M_STN_Marble_Calacatta",
+        "M_STN_Travertine_Filled",
+        "M_WD_Oak_Veneer"
+      ],
+      "special": [
+        "M_EMI_Fire_Flame",
+        "M_FAB_Lampshade_Ivory",
+        "M_FAB_Sheer_Linen"
+      ],
+      "tile": [
+        "M_WD_Oak_CeilingPlank",
+        "M_WD_Oak_WidePlank",
+        "M_WD_Teak_Door"
+      ]
+    },
+    "notes": {
+      "M_EMI_Fire_Flame": "exported as emissive orange alpha 0.85; animate in a shader",
+      "M_FAB_Sheer_Linen": "alpha blend 0.45, double-sided recommended",
+      "M_GLS_*": "KHR_materials_transmission/ior from Blender; use MeshPhysicalMaterial"
+    }
+  }
+}

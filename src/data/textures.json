@@ -1,0 +1,171 @@
+{
+  "marble_white_calacatta": {
+    "id": "Marble012",
+    "source": "ambientcg",
+    "tile_m": 1,
+    "hero": true,
+    "mean_srgb": [
+      0.6761,
+      0.6799,
+      0.7141
+    ],
+    "rough_mean": 0.066,
+    "licence": "CC0"
+  },
+  "marble_white_soft": {
+    "id": "Marble001",
+    "source": "ambientcg",
+    "tile_m": 1,
+    "hero": false,
+    "mean_srgb": [
+      0.8771,
+      0.8667,
+      0.8441
+    ],
+    "rough_mean": 0.172,
+    "licence": "CC0"
+  },
+  "travertine_honed": {
+    "id": "marble_01",
+    "source": "polyhaven",
+    "tile_m": 1.5,
+    "hero": true,
+    "mean_srgb": [
+      0.6956,
+      0.615,
+      0.4766
+    ],
+    "rough_mean": 0.506,
+    "licence": "CC0"
+  },
+  "oak_planks_light": {
+    "id": "laminate_floor_02",
+    "source": "polyhaven",
+    "tile_m": 1.7,
+    "hero": true,
+    "mean_srgb": [
+      0.6093,
+      0.5035,
+      0.39
+    ],
+    "rough_mean": 0.377,
+    "licence": "CC0"
+  },
+  "oak_planks_warm": {
+    "id": "oak_wood_planks",
+    "source": "polyhaven",
+    "tile_m": 1.2,
+    "hero": true,
+    "mean_srgb": [
+      0.6359,
+      0.4608,
+      0.3276
+    ],
+    "rough_mean": 0.442,
+    "licence": "CC0"
+  },
+  "walnut_dark": {
+    "id": "american_walnut_veneer",
+    "source": "polyhaven",
+    "tile_m": 1,
+    "hero": true,
+    "mean_srgb": [
+      0.4487,
+      0.4323,
+      0.413
+    ],
+    "rough_mean": 0.556,
+    "licence": "CC0"
+  },
+  "fabric_velvet": {
+    "id": "velour_velvet",
+    "source": "polyhaven",
+    "tile_m": 0.284,
+    "hero": false,
+    "mean_srgb": [
+      0.6809,
+      0.1767,
+      0.2791
+    ],
+    "rough_mean": 0.726,
+    "licence": "CC0"
+  },
+  "fabric_linen": {
+    "id": "rough_linen",
+    "source": "polyhaven",
+    "tile_m": 0.271,
+    "hero": false,
+    "mean_srgb": [
+      0.5695,
+      0.6709,
+      0.8056
+    ],
+    "rough_mean": 0.718,
+    "licence": "CC0"
+  },
+  "fabric_boucle": {
+    "id": "curly_teddy_natural",
+    "source": "polyhaven",
+    "tile_m": 0.336,
+    "hero": false,
+    "mean_srgb": [
+      0.9132,
+      0.8255,
+      0.7338
+    ],
+    "rough_mean": 0.702,
+    "licence": "CC0"
+  },
+  "rug_wool_weave": {
+    "id": "poly_wool_herringbone",
+    "source": "polyhaven",
+    "tile_m": 0.27,
+    "hero": false,
+    "mean_srgb": [
+      0.4744,
+      0.46,
+      0.4424
+    ],
+    "rough_mean": 0.861,
+    "licence": "CC0"
+  },
+  "plaster_lime_fine": {
+    "id": "white_stucco",
+    "source": "polyhaven",
+    "tile_m": 1.998,
+    "hero": false,
+    "mean_srgb": [
+      0.8435,
+      0.8274,
+      0.8144
+    ],
+    "rough_mean": 0.881,
+    "licence": "CC0"
+  },
+  "plaster_lime_aged": {
+    "id": "white_plaster_02",
+    "source": "polyhaven",
+    "tile_m": 1,
+    "hero": false,
+    "mean_srgb": [
+      0.5557,
+      0.5307,
+      0.48
+    ],
+    "rough_mean": 0.907,
+    "licence": "CC0"
+  },
+  "brass_brushed": {
+    "id": "Metal048B",
+    "source": "ambientcg",
+    "tile_m": 1,
+    "hero": false,
+    "mean_srgb": [
+      0.9844,
+      0.8805,
+      0.6041
+    ],
+    "rough_mean": 0.144,
+    "licence": "CC0"
+  }
+}

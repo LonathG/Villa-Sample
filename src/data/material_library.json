@@ -1,0 +1,293 @@
+{
+  "_readme": "Material library definition. Colours are sRGB hex (converted to linear in Blender). tile_m = real-world size of one texture repeat in metres (UV map 'UV_World' is unwrapped in metres). 'variation' adds a procedural noise break-up for look-dev only: it must be baked to textures before glTF export. Texture sets are picked up automatically from materials/textures/<material name>/ when present.",
+  "naming": "M_<CAT>_<Name>[_<Finish>]  CAT: STN stone, WD wood, RF roof, PLS plaster/render, MTL metal, GLS glass/mirror, FAB fabric, LTH leather, CER ceramic, POOL pool finishes, WTR water, LND landscape, EMI emissive",
+  "materials": [
+    {
+      "name": "M_STN_Travertine_Honed",
+      "base": "#D8CCB6",
+      "rough": 0.55,
+      "tile_m": 1.2,
+      "variation": 0.12,
+      "use": "Interior and terrace floors (main surface across the villa)"
+    },
+    {
+      "name": "M_STN_Travertine_VeinCut",
+      "base": "#CDBEA4",
+      "rough": 0.6,
+      "tile_m": 1.2,
+      "variation": 0.18,
+      "use": "Feature wall cladding, bathroom walls"
+    },
+    {
+      "name": "M_STN_Limestone_Coping",
+      "base": "#CFC6B4",
+      "rough": 0.65,
+      "tile_m": 1.0,
+      "variation": 0.08,
+      "use": "Pool coping, step treads, plinth caps"
+    },
+    {
+      "name": "M_STN_Basalt_Flamed",
+      "base": "#3C3A37",
+      "rough": 0.82,
+      "tile_m": 0.8,
+      "variation": 0.1,
+      "use": "Garden stepping stones, path edging"
+    },
+    {
+      "name": "M_STN_Andesite_Rough",
+      "base": "#5E5A54",
+      "rough": 0.88,
+      "tile_m": 1.5,
+      "variation": 0.15,
+      "use": "Plinth and retaining wall cladding, arrival walls"
+    },
+    {
+      "name": "M_STN_Terrazzo_Warm",
+      "base": "#D6CBBB",
+      "rough": 0.35,
+      "tile_m": 1.0,
+      "variation": 0.06,
+      "use": "Bathroom vanities, kitchen island option"
+    },
+    {
+      "name": "M_POOL_Sukabumi_Green",
+      "base": "#6E9B8C",
+      "rough": 0.35,
+      "tile_m": 0.6,
+      "variation": 0.1,
+      "use": "Pool lining (green volcanic stone typical of Balinese pools)"
+    },
+    {
+      "name": "M_WD_Teak_Oiled",
+      "base": "#87583A",
+      "rough": 0.45,
+      "tile_m": 2.0,
+      "variation": 0.15,
+      "use": "Interior joinery, doors, ceiling battens, columns"
+    },
+    {
+      "name": "M_WD_Teak_Weathered",
+      "base": "#8E8170",
+      "rough": 0.7,
+      "tile_m": 2.0,
+      "variation": 0.15,
+      "use": "Exterior decking, screens, pergolas"
+    },
+    {
+      "name": "M_WD_Oak_Natural",
+      "base": "#B8946F",
+      "rough": 0.5,
+      "tile_m": 2.0,
+      "variation": 0.1,
+      "use": "Furniture, bedroom flooring option"
+    },
+    {
+      "name": "M_WD_Oak_WidePlank",
+      "base": "#AC957D",
+      "rough": 0.42,
+      "tile_m": 2.2,
+      "variation": 0.1,
+      "use": "Living and dining floors (0.22 x 2.2 m planks). 10_living_room.py replaces this stand-in with the plank shader"
+    },
+    {
+      "name": "M_WD_Walnut_Dark",
+      "base": "#4A3326",
+      "rough": 0.42,
+      "tile_m": 2.0,
+      "variation": 0.1,
+      "use": "Accent joinery, kitchen cabinetry option"
+    },
+    {
+      "name": "M_WD_Rattan_Natural",
+      "base": "#C3A478",
+      "rough": 0.7,
+      "tile_m": 0.3,
+      "variation": 0.1,
+      "use": "Woven furniture panels, pendant shades"
+    },
+    {
+      "name": "M_RF_Shingle_Ironwood",
+      "base": "#3A322C",
+      "rough": 0.78,
+      "tile_m": 1.0,
+      "variation": 0.2,
+      "use": "Pitched roofs (dark timber shingle as in the site map)"
+    },
+    {
+      "name": "M_RF_Ceiling_Timber",
+      "base": "#9B6D47",
+      "rough": 0.55,
+      "tile_m": 1.5,
+      "variation": 0.12,
+      "use": "Exposed timber roof soffits and rafters inside pavilions"
+    },
+    {
+      "name": "M_PLS_Lime_Warm",
+      "base": "#E7DFD1",
+      "rough": 0.88,
+      "tile_m": 2.0,
+      "variation": 0.05,
+      "use": "Interior walls"
+    },
+    {
+      "name": "M_PLS_Render_Sand",
+      "base": "#D9CDB9",
+      "rough": 0.9,
+      "tile_m": 2.0,
+      "variation": 0.07,
+      "use": "Exterior walls"
+    },
+    {
+      "name": "M_PLS_Microcement_Sand",
+      "base": "#CBBFAE",
+      "rough": 0.6,
+      "tile_m": 2.0,
+      "variation": 0.06,
+      "use": "Wet-area walls, showers"
+    },
+    {
+      "name": "M_MTL_Bronze_Brushed",
+      "base": "#8C6A46",
+      "metal": 1.0,
+      "rough": 0.35,
+      "use": "Window and door frames, hardware, light fittings"
+    },
+    {
+      "name": "M_MTL_Steel_Black_Satin",
+      "base": "#1F1E1D",
+      "metal": 1.0,
+      "rough": 0.45,
+      "use": "Slim glazing frames option, balustrade posts"
+    },
+    {
+      "name": "M_MTL_Brass_Satin",
+      "base": "#C8A76A",
+      "metal": 1.0,
+      "rough": 0.3,
+      "use": "Tapware, decorative trims"
+    },
+    {
+      "name": "M_MTL_Stainless_Brushed",
+      "base": "#B6B6B2",
+      "metal": 1.0,
+      "rough": 0.3,
+      "use": "Kitchen appliances"
+    },
+    {
+      "name": "M_GLS_Clear_Glazing",
+      "base": "#FFFFFF",
+      "rough": 0.0,
+      "transmission": 1.0,
+      "ior": 1.5,
+      "use": "Windows and sliding doors",
+      "web_note": "Real transmission is expensive in WebGL; Balanced/Performance use a blended glass with environment reflections"
+    },
+    {
+      "name": "M_GLS_Frosted",
+      "base": "#F4F4F2",
+      "rough": 0.35,
+      "transmission": 1.0,
+      "ior": 1.5,
+      "use": "Bathroom screens"
+    },
+    {
+      "name": "M_GLS_Mirror",
+      "base": "#F2F2F2",
+      "metal": 1.0,
+      "rough": 0.02,
+      "use": "Mirrors",
+      "web_note": "Use a cube-camera or baked reflection only in Ultra"
+    },
+    {
+      "name": "M_FAB_Linen_Natural",
+      "base": "#D7CEBF",
+      "rough": 0.92,
+      "sheen": 0.6,
+      "tile_m": 0.25,
+      "variation": 0.05,
+      "use": "Sofas, curtains, bedding"
+    },
+    {
+      "name": "M_FAB_Boucle_Ivory",
+      "base": "#ECE6DA",
+      "rough": 0.95,
+      "sheen": 0.8,
+      "tile_m": 0.15,
+      "variation": 0.04,
+      "use": "Lounge chairs, accent seating"
+    },
+    {
+      "name": "M_FAB_Velvet_Olive",
+      "base": "#5B5E3F",
+      "rough": 0.85,
+      "sheen": 1.0,
+      "tile_m": 0.2,
+      "variation": 0.04,
+      "use": "Cushions, accent chairs"
+    },
+    {
+      "name": "M_FAB_Cotton_White",
+      "base": "#F0EDE7",
+      "rough": 0.9,
+      "sheen": 0.4,
+      "tile_m": 0.3,
+      "variation": 0.03,
+      "use": "Bed linen, towels"
+    },
+    {
+      "name": "M_LTH_Cognac",
+      "base": "#8A4F2A",
+      "rough": 0.5,
+      "coat": 0.15,
+      "tile_m": 0.3,
+      "variation": 0.08,
+      "use": "Dining chair seats, accent pieces"
+    },
+    {
+      "name": "M_CER_Stoneware_Matte",
+      "base": "#B8A792",
+      "rough": 0.8,
+      "variation": 0.1,
+      "use": "Vases, decorative ceramics"
+    },
+    {
+      "name": "M_CER_Sanitary_Gloss",
+      "base": "#F3F1EC",
+      "rough": 0.08,
+      "coat": 0.6,
+      "use": "Basins, baths, WCs"
+    },
+    {
+      "name": "M_WTR_Pool",
+      "base": "#FFFFFF",
+      "rough": 0.02,
+      "transmission": 1.0,
+      "ior": 1.333,
+      "use": "Pool water (Blender preview only; the web build uses an animated TSL water shader)"
+    },
+    {
+      "name": "M_LND_Soil_Dark",
+      "base": "#3F3227",
+      "rough": 0.95,
+      "tile_m": 2.0,
+      "variation": 0.2,
+      "use": "Planting beds"
+    },
+    {
+      "name": "M_LND_Lawn_Base",
+      "base": "#4C6B2E",
+      "rough": 0.9,
+      "tile_m": 3.0,
+      "variation": 0.25,
+      "use": "Lawn ground colour under instanced grass"
+    },
+    {
+      "name": "M_EMI_Warm_2700K",
+      "base": "#FFB46B",
+      "emission": 5.0,
+      "rough": 0.5,
+      "use": "Visible lamp surfaces, LED strips"
+    }
+  ]
+}

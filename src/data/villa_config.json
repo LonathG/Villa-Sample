@@ -1,0 +1,2356 @@
+{
+  "_readme": "Single source of truth for the villa (metres). Version 0.2 follows the dimensioned floor plan (Luxury Villa Floor Plan, 36 x 28 m). Room sizes are the plan's labelled targets; positions keep the plan's layout. Every place where the drawing and its labels disagree is listed under 'plan_resolutions'. Edit values here, not in the scripts.",
+  "project": {
+    "property_id": "villa-01",
+    "studio": "Minds Studio",
+    "config_version": "0.2.0",
+    "plan_status": "Dimensioned plan v1 (labels authoritative, layout rationalised) - awaiting review",
+    "plan_source": "reference/floorplan/villa_floor_plan_dimensioned.png"
+  },
+  "coordinate_system": {
+    "up_axis": "Z (Blender); glTF export converts to Y-up",
+    "origin": "South-west corner of the plot at finished floor level (FFL 0.00). Plot runs x 0-36, y 0-28.",
+    "plus_x": "East",
+    "plus_y": "North (rear garden, covered terrace)",
+    "minus_y": "South (street, arrival court, pool)"
+  },
+  "levels": {
+    "ffl_main": {
+      "z": 0.0
+    },
+    "pool_court": {
+      "z": 0.0
+    },
+    "forecourt": {
+      "z": -0.45,
+      "note": "3 risers of 150 mm"
+    },
+    "sunken_lounge": {
+      "z": -0.45
+    },
+    "garage": {
+      "z": -0.15
+    },
+    "garden": {
+      "z": -0.15
+    },
+    "pool_water": {
+      "z": -0.05
+    },
+    "slab_thickness": 0.3,
+    "step_riser": 0.15,
+    "step_tread": 0.4
+  },
+  "defaults": {
+    "wall_ext_thickness": 0.25,
+    "wall_int_thickness": 0.15,
+    "wing_wall_top": 3.65,
+    "great_room_wall_top": 4.6,
+    "ceiling_wings": 3.3,
+    "ceiling_great_room": 4.2,
+    "door_int_height": 2.4,
+    "door_leaf_thickness": 0.045,
+    "frame_profile": [
+      0.06,
+      0.12
+    ],
+    "glazing_thickness": 0.024,
+    "window_sill_default": 0.6
+  },
+  "exterior": {
+    "plot": {
+      "rect": [
+        0.0,
+        36.0,
+        0.0,
+        28.0
+      ],
+      "ground_z": -0.15,
+      "note": "36 x 28 m plot (1,008 m2)"
+    },
+    "covered_terrace": {
+      "rect": [
+        9.5,
+        21.5,
+        20.75,
+        24.75
+      ],
+      "z": 0.0,
+      "target": [
+        12.0,
+        4.0
+      ],
+      "mat": "M_STN_Travertine_Honed",
+      "columns": [
+        [
+          9.75,
+          24.5
+        ],
+        [
+          13.75,
+          24.5
+        ],
+        [
+          17.75,
+          24.5
+        ],
+        [
+          21.25,
+          24.5
+        ]
+      ],
+      "column_size": 0.3,
+      "column_mat": "M_WD_Teak_Oiled"
+    },
+    "pool_court": {
+      "rect": [
+        7.5,
+        28.0,
+        9.0,
+        14.25
+      ],
+      "z": 0.0,
+      "mat": "M_STN_Travertine_Honed",
+      "note": "Paved court between the wings, at floor level"
+    },
+    "entry_deck": {
+      "rect": [
+        7.5,
+        28.0,
+        5.0,
+        9.0
+      ],
+      "z": 0.0,
+      "note": "Stone deck around the pool at floor level; 2.0 m between foyer and pool"
+    },
+    "pool": {
+      "rect": [
+        11.75,
+        23.75,
+        5.0,
+        9.0
+      ],
+      "depth": 1.4,
+      "water_z": -0.05,
+      "coping": 0.4,
+      "wall": 0.3,
+      "infinity_edge": "south",
+      "target": [
+        12.0,
+        4.0
+      ],
+      "entry_steps": {
+        "rect": [
+          11.75,
+          13.75,
+          7.4,
+          9.0
+        ],
+        "steps": 4
+      },
+      "catch_channel": {
+        "width": 0.6,
+        "depth": 0.4
+      }
+    },
+    "sunken_lounge": {
+      "rect": [
+        21.0,
+        25.5,
+        9.75,
+        13.75
+      ],
+      "z": -0.45,
+      "steps": 3,
+      "target": [
+        4.5,
+        4.0
+      ],
+      "mat": "M_STN_Limestone_Coping"
+    },
+    "forecourt": {
+      "rect": [
+        7.5,
+        28.0,
+        0.0,
+        3.8
+      ],
+      "z": -0.45,
+      "mat": "M_STN_Andesite_Rough",
+      "note": "Arrival court; reached from the street at the south boundary"
+    },
+    "steps_to_court": [
+      {
+        "rect": [
+          8.5,
+          11.0,
+          3.8,
+          5.0
+        ],
+        "direction": "+y"
+      },
+      {
+        "rect": [
+          24.5,
+          27.5,
+          3.8,
+          5.0
+        ],
+        "direction": "+y"
+      }
+    ],
+    "infinity_spill": {
+      "rect": [
+        11.45,
+        24.05,
+        3.8,
+        4.7
+      ],
+      "note": "Spill face and catch channel at forecourt level, seen on arrival"
+    },
+    "driveway": {
+      "rect": [
+        28.25,
+        34.4,
+        0.0,
+        3.05
+      ],
+      "z": -0.15,
+      "mat": "M_STN_Andesite_Rough"
+    },
+    "gardens": {
+      "north": [
+        0.0,
+        36.0,
+        26.5,
+        28.0
+      ],
+      "west": [
+        0.0,
+        1.5,
+        0.0,
+        28.0
+      ],
+      "east": [
+        34.65,
+        36.0,
+        0.0,
+        28.0
+      ],
+      "south_west": [
+        0.0,
+        7.5,
+        0.0,
+        4.45
+      ]
+    }
+  },
+  "spaces": {
+    "S01": {
+      "name": "Exterior_Entrance",
+      "export_bundle": "s01_exterior_entrance"
+    },
+    "S02": {
+      "name": "Living",
+      "export_bundle": "s02_living"
+    },
+    "S03": {
+      "name": "Dining_Kitchen",
+      "export_bundle": "s03_dining_kitchen"
+    },
+    "S04": {
+      "name": "Master_Bedroom",
+      "export_bundle": "s04_master_suite"
+    },
+    "S05": {
+      "name": "Master_Bathroom",
+      "export_bundle": "s04_master_suite"
+    },
+    "S06": {
+      "name": "Additional_Bedrooms",
+      "export_bundle": "s06_bedrooms"
+    },
+    "S07": {
+      "name": "Media_Study",
+      "export_bundle": "s07_media_study"
+    },
+    "S08": {
+      "name": "Pool_Outdoor_Lounge",
+      "export_bundle": "s08_pool_lounge"
+    },
+    "SVC": {
+      "name": "Service_Circulation",
+      "export_bundle": "villa_shell"
+    }
+  },
+  "cameras": {
+    "sensor_width_mm": 36.0,
+    "eye_height": 1.55,
+    "clip_start": 0.05,
+    "clip_end": 600.0,
+    "shots": [
+      {
+        "name": "CAM_S01_AerialReveal_01",
+        "loc": [
+          -14.0,
+          -22.0,
+          24.0
+        ],
+        "target": [
+          18.0,
+          13.0,
+          1.0
+        ],
+        "lens": 30
+      },
+      {
+        "name": "CAM_S01_Arrival_01",
+        "loc": [
+          18.0,
+          -3.0,
+          1.1
+        ],
+        "target": [
+          17.75,
+          12.0,
+          2.2
+        ],
+        "lens": 24
+      },
+      {
+        "name": "CAM_S02_Living_Hero_01",
+        "loc": [
+          14.4,
+          20.0,
+          1.55
+        ],
+        "target": [
+          9.0,
+          15.0,
+          1.3
+        ],
+        "lens": 20
+      },
+      {
+        "name": "CAM_S02_Living_ToPool_01",
+        "loc": [
+          10.0,
+          19.8,
+          1.55
+        ],
+        "target": [
+          16.0,
+          8.0,
+          1.2
+        ],
+        "lens": 20
+      },
+      {
+        "name": "CAM_S03_DiningKitchen_01",
+        "loc": [
+          16.2,
+          19.9,
+          1.55
+        ],
+        "target": [
+          24.0,
+          15.5,
+          1.1
+        ],
+        "lens": 20
+      },
+      {
+        "name": "CAM_S04_Master_Hero_01",
+        "loc": [
+          6.95,
+          25.95,
+          1.4
+        ],
+        "target": [
+          3.6,
+          22.9,
+          0.95
+        ],
+        "lens": 18,
+        "note": "Re-aimed in Phase 03: the old position is behind the bed wall"
+      },
+      {
+        "name": "CAM_S06_Bedroom2_01",
+        "loc": [
+          30.3,
+          16.6,
+          1.55
+        ],
+        "target": [
+          34.0,
+          19.5,
+          1.0
+        ],
+        "lens": 20
+      },
+      {
+        "name": "CAM_S07_Media_01",
+        "loc": [
+          30.3,
+          9.5,
+          1.4
+        ],
+        "target": [
+          33.5,
+          13.5,
+          1.0
+        ],
+        "lens": 22
+      },
+      {
+        "name": "CAM_S08_Pool_Hero_01",
+        "loc": [
+          9.0,
+          10.5,
+          1.55
+        ],
+        "target": [
+          24.0,
+          6.0,
+          0.4
+        ],
+        "lens": 22
+      },
+      {
+        "name": "CAM_S08_Terrace_01",
+        "loc": [
+          20.8,
+          25.6,
+          1.55
+        ],
+        "target": [
+          10.0,
+          21.5,
+          1.4
+        ],
+        "lens": 20
+      }
+    ]
+  },
+  "render": {
+    "preview_resolution": [
+      1920,
+      1080
+    ],
+    "final_resolution": [
+      3840,
+      2160
+    ],
+    "view_transform_preferred": [
+      "Khronos PBR Neutral",
+      "AgX",
+      "Filmic",
+      "Standard"
+    ],
+    "look": "None",
+    "exposure": 0.0,
+    "cycles_samples_preview": 128,
+    "cycles_samples_final": 1024,
+    "sun": {
+      "elevation_deg": 18.0,
+      "azimuth_deg": 255.0,
+      "strength": 3.5,
+      "angle_deg": 0.6,
+      "note": "Late afternoon from the west-south-west, lighting the pool court and entrance facade. Azimuth clockwise from +Y (north)."
+    }
+  },
+  "export": {
+    "raw_dir": "exports/raw",
+    "optimized_dir": "exports/optimized",
+    "manifest": "exports/manifest/asset_manifest.json",
+    "shared_bundle": "villa_shell"
+  },
+  "property": {
+    "plot": [
+      36.0,
+      28.0
+    ],
+    "plot_area_m2": 1008,
+    "built_up_target_m2": 420,
+    "storeys": 1,
+    "bedrooms": 4,
+    "bathrooms": "4 + powder",
+    "parking": 2
+  },
+  "rooms": [
+    {
+      "id": "R01",
+      "name": "Master_Suite",
+      "space": "S04",
+      "rect": [
+        1.75,
+        7.25,
+        21.25,
+        26.25
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_WidePlank",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        5.5,
+        5.0
+      ],
+      "size_m": [
+        5.5,
+        5.0
+      ],
+      "area_m2": 27.5,
+      "notes_finish": "Wide-plank oak, as the great room (Phase 03)"
+    },
+    {
+      "id": "R02",
+      "name": "Master_WalkIn_Closet",
+      "space": "S04",
+      "rect": [
+        1.75,
+        4.75,
+        18.3,
+        21.1
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_WidePlank",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        3.0,
+        2.8
+      ],
+      "size_m": [
+        3.0,
+        2.8
+      ],
+      "area_m2": 8.4,
+      "notes_finish": "Wide-plank oak, as the great room (Phase 03)"
+    },
+    {
+      "id": "R03",
+      "name": "Master_Bathroom",
+      "space": "S05",
+      "rect": [
+        1.75,
+        4.75,
+        14.65,
+        18.15
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_VeinCut",
+      "wall_mat": "M_STN_Travertine_VeinCut",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        3.0,
+        3.5
+      ],
+      "size_m": [
+        3.0,
+        3.5
+      ],
+      "area_m2": 10.5
+    },
+    {
+      "id": "R04",
+      "name": "Master_Gallery",
+      "space": "SVC",
+      "rect": [
+        4.9,
+        7.25,
+        14.65,
+        21.1
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "Private gallery from the living room to the master suite; opens off the living room",
+      "size_m": [
+        2.35,
+        6.45
+      ],
+      "area_m2": 15.16
+    },
+    {
+      "id": "R05",
+      "name": "Study",
+      "space": "S07",
+      "rect": [
+        1.75,
+        5.75,
+        11.0,
+        14.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_Natural",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        4.0,
+        3.5
+      ],
+      "size_m": [
+        4.0,
+        3.5
+      ],
+      "area_m2": 14.0
+    },
+    {
+      "id": "R06",
+      "name": "West_Corridor",
+      "space": "SVC",
+      "rect": [
+        5.9,
+        7.25,
+        11.0,
+        14.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "1.35 m corridor to the study and guest suite",
+      "size_m": [
+        1.35,
+        3.5
+      ],
+      "area_m2": 4.72
+    },
+    {
+      "id": "R07",
+      "name": "Guest_Suite",
+      "space": "S06",
+      "rect": [
+        1.75,
+        7.25,
+        6.65,
+        10.85
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_Natural",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        4.8,
+        4.2
+      ],
+      "note": "4.8 m clear + 0.6 m built-in wardrobe along the east wall (wing is 5.5 m wide)",
+      "size_m": [
+        5.5,
+        4.2
+      ],
+      "area_m2": 23.1
+    },
+    {
+      "id": "R08",
+      "name": "Guest_Bathroom",
+      "space": "S06",
+      "rect": [
+        1.75,
+        4.35,
+        4.7,
+        6.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_VeinCut",
+      "wall_mat": "M_PLS_Microcement_Sand",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        2.6,
+        1.8
+      ],
+      "size_m": [
+        2.6,
+        1.8
+      ],
+      "area_m2": 4.68
+    },
+    {
+      "id": "R09",
+      "name": "Guest_Vestibule",
+      "space": "S06",
+      "rect": [
+        4.5,
+        7.25,
+        4.7,
+        6.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "Private entry to the guest suite from the pool court",
+      "size_m": [
+        2.75,
+        1.8
+      ],
+      "area_m2": 4.95
+    },
+    {
+      "id": "R10",
+      "name": "Living_Room",
+      "space": "S02",
+      "rect": [
+        7.5,
+        15.0,
+        14.5,
+        20.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 4.2,
+      "floor_mat": "M_WD_Oak_WidePlank",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_RF_Ceiling_Timber",
+      "target_m": [
+        7.5,
+        6.0
+      ],
+      "note": "Zone of the open-plan great room",
+      "size_m": [
+        7.5,
+        6.0
+      ],
+      "area_m2": 45.0,
+      "notes_finish": "Wide-plank oak (approved living-room reference, Phase 03)"
+    },
+    {
+      "id": "R11",
+      "name": "Dining",
+      "space": "S03",
+      "rect": [
+        15.0,
+        20.0,
+        14.5,
+        20.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 4.2,
+      "floor_mat": "M_WD_Oak_WidePlank",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_RF_Ceiling_Timber",
+      "target_m": [
+        5.0,
+        4.5
+      ],
+      "note": "Zone: 5.0 wide; table zone 4.5 deep inside the 6.0 m great-room band",
+      "size_m": [
+        5.0,
+        6.0
+      ],
+      "area_m2": 30.0,
+      "notes_finish": "Wide-plank oak (approved living-room reference, Phase 03)"
+    },
+    {
+      "id": "R12",
+      "name": "Kitchen",
+      "space": "S03",
+      "rect": [
+        20.0,
+        25.35,
+        14.5,
+        20.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 4.2,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_RF_Ceiling_Timber",
+      "target_m": [
+        4.5,
+        4.0
+      ],
+      "note": "Zone: 4.5 m kitchen + 0.85 m tall joinery wall; island zone 4.0 deep",
+      "size_m": [
+        5.35,
+        6.0
+      ],
+      "area_m2": 32.1
+    },
+    {
+      "id": "R13",
+      "name": "Pantry",
+      "space": "SVC",
+      "rect": [
+        25.5,
+        28.0,
+        18.5,
+        20.5
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.0,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        2.5,
+        2.0
+      ],
+      "size_m": [
+        2.5,
+        2.0
+      ],
+      "area_m2": 5.0
+    },
+    {
+      "id": "R14",
+      "name": "Laundry",
+      "space": "SVC",
+      "rect": [
+        25.5,
+        28.0,
+        16.35,
+        18.35
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.0,
+      "floor_mat": "M_STN_Terrazzo_Warm",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        2.5,
+        2.0
+      ],
+      "size_m": [
+        2.5,
+        2.0
+      ],
+      "area_m2": 5.0
+    },
+    {
+      "id": "R15",
+      "name": "Back_Lobby",
+      "space": "SVC",
+      "rect": [
+        25.5,
+        28.0,
+        14.5,
+        16.2
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.0,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "Service link from kitchen to the east wing and the court",
+      "size_m": [
+        2.5,
+        1.7
+      ],
+      "area_m2": 4.25
+    },
+    {
+      "id": "R16",
+      "name": "Entrance_Foyer",
+      "space": "S01",
+      "rect": [
+        15.75,
+        19.75,
+        11.25,
+        14.25
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 4.2,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_RF_Ceiling_Timber",
+      "target_m": [
+        4.0,
+        3.0
+      ],
+      "size_m": [
+        4.0,
+        3.0
+      ],
+      "area_m2": 12.0
+    },
+    {
+      "id": "R17",
+      "name": "Bedroom_3",
+      "space": "S06",
+      "rect": [
+        29.9,
+        34.4,
+        22.25,
+        26.25
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_Natural",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        4.5,
+        4.0
+      ],
+      "size_m": [
+        4.5,
+        4.0
+      ],
+      "area_m2": 18.0
+    },
+    {
+      "id": "R18",
+      "name": "Powder_Room",
+      "space": "SVC",
+      "rect": [
+        28.25,
+        29.75,
+        24.45,
+        26.25
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_VeinCut",
+      "wall_mat": "M_STN_Travertine_VeinCut",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "Size not given on the plan; 1.5 x 1.8 m",
+      "size_m": [
+        1.5,
+        1.8
+      ],
+      "area_m2": 2.7
+    },
+    {
+      "id": "R19",
+      "name": "Bedroom_3_Bath",
+      "space": "S06",
+      "rect": [
+        31.9,
+        34.4,
+        20.3,
+        22.1
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_VeinCut",
+      "wall_mat": "M_PLS_Microcement_Sand",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        2.5,
+        1.8
+      ],
+      "size_m": [
+        2.5,
+        1.8
+      ],
+      "area_m2": 4.5
+    },
+    {
+      "id": "R20",
+      "name": "Bedroom_3_Wardrobe",
+      "space": "S06",
+      "rect": [
+        29.9,
+        31.75,
+        20.3,
+        22.1
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_Natural",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "Walk-in wardrobe (space left beside the 2.5 m bath)",
+      "size_m": [
+        1.85,
+        1.8
+      ],
+      "area_m2": 3.33
+    },
+    {
+      "id": "R21",
+      "name": "Bedroom_2",
+      "space": "S06",
+      "rect": [
+        29.9,
+        34.4,
+        16.15,
+        20.15
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_Natural",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        4.5,
+        4.0
+      ],
+      "size_m": [
+        4.5,
+        4.0
+      ],
+      "area_m2": 18.0
+    },
+    {
+      "id": "R22",
+      "name": "Bedroom_2_Bath",
+      "space": "S06",
+      "rect": [
+        31.9,
+        34.4,
+        14.2,
+        16.0
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_VeinCut",
+      "wall_mat": "M_PLS_Microcement_Sand",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        2.5,
+        1.8
+      ],
+      "size_m": [
+        2.5,
+        1.8
+      ],
+      "area_m2": 4.5
+    },
+    {
+      "id": "R23",
+      "name": "Bedroom_2_Wardrobe",
+      "space": "S06",
+      "rect": [
+        29.9,
+        31.75,
+        14.2,
+        16.0
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Oak_Natural",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "size_m": [
+        1.85,
+        1.8
+      ],
+      "area_m2": 3.33
+    },
+    {
+      "id": "R24",
+      "name": "Media_Room",
+      "space": "S07",
+      "rect": [
+        29.9,
+        34.4,
+        9.05,
+        14.05
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_WD_Walnut_Dark",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "target_m": [
+        5.0,
+        4.5
+      ],
+      "note": "Turned 90 degrees (4.5 E-W x 5.0 N-S) to fit the wing; same area",
+      "size_m": [
+        4.5,
+        5.0
+      ],
+      "area_m2": 22.5
+    },
+    {
+      "id": "R25",
+      "name": "East_Corridor",
+      "space": "SVC",
+      "rect": [
+        28.25,
+        29.75,
+        9.05,
+        24.3
+      ],
+      "floor_z": 0.0,
+      "ceiling_h": 3.3,
+      "floor_mat": "M_STN_Travertine_Honed",
+      "wall_mat": "M_PLS_Lime_Warm",
+      "ceiling_mat": "M_PLS_Lime_Warm",
+      "note": "1.5 m corridor",
+      "size_m": [
+        1.5,
+        15.25
+      ],
+      "area_m2": 22.88
+    },
+    {
+      "id": "R26",
+      "name": "Garage",
+      "space": "SVC",
+      "rect": [
+        28.25,
+        34.4,
+        3.3,
+        8.8
+      ],
+      "floor_z": -0.15,
+      "ceiling_h": 2.8,
+      "floor_mat": "M_STN_Andesite_Rough",
+      "wall_mat": "M_PLS_Render_Sand",
+      "ceiling_mat": "M_PLS_Render_Sand",
+      "target_m": [
+        6.0,
+        5.5
+      ],
+      "note": "6.15 m wide (wing width), 0.15 m over target",
+      "size_m": [
+        6.15,
+        5.5
+      ],
+      "area_m2": 33.82
+    }
+  ],
+  "walls": [
+    {
+      "id": "W01",
+      "rect": [
+        1.5,
+        7.5,
+        26.25,
+        26.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            2.4,
+            6.6
+          ],
+          "sill": 0.0,
+          "head": 3.3,
+          "type": "glazing",
+          "note": "master suite garden glazing"
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "rect": [
+        1.5,
+        1.75,
+        4.45,
+        26.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": [
+        {
+          "range": [
+            22.0,
+            25.5
+          ],
+          "sill": 0.6,
+          "head": 3.0,
+          "type": "window",
+          "note": "master suite"
+        },
+        {
+          "range": [
+            15.5,
+            17.5
+          ],
+          "sill": 1.6,
+          "head": 2.7,
+          "type": "window",
+          "note": "master bath high window"
+        },
+        {
+          "range": [
+            11.5,
+            14.0
+          ],
+          "sill": 0.6,
+          "head": 3.0,
+          "type": "window",
+          "note": "study"
+        },
+        {
+          "range": [
+            7.4,
+            10.1
+          ],
+          "sill": 0.6,
+          "head": 3.0,
+          "type": "window",
+          "note": "guest suite"
+        },
+        {
+          "range": [
+            5.1,
+            6.1
+          ],
+          "sill": 1.6,
+          "head": 2.7,
+          "type": "window",
+          "note": "guest bath high window"
+        }
+      ]
+    },
+    {
+      "id": "W03",
+      "rect": [
+        1.5,
+        7.5,
+        4.45,
+        4.7
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": []
+    },
+    {
+      "id": "W04a",
+      "rect": [
+        7.25,
+        7.5,
+        4.45,
+        14.25
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            4.9,
+            6.3
+          ],
+          "sill": 0.0,
+          "head": 3.3,
+          "type": "glazing",
+          "note": "guest vestibule doors to pool court"
+        },
+        {
+          "range": [
+            11.4,
+            12.6
+          ],
+          "sill": 0.0,
+          "head": 2.7,
+          "type": "door_glass",
+          "note": "corridor to pool court"
+        }
+      ]
+    },
+    {
+      "id": "W04b",
+      "rect": [
+        7.25,
+        7.5,
+        14.25,
+        20.75
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            14.65,
+            16.1
+          ],
+          "sill": 0.0,
+          "head": 2.7,
+          "type": "opening",
+          "note": "living room to master gallery"
+        }
+      ],
+      "note": "Living room west wall: natural stone feature wall on the living side (Phase 03)"
+    },
+    {
+      "id": "W04c",
+      "rect": [
+        7.25,
+        7.5,
+        20.75,
+        26.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            22.2,
+            25.3
+          ],
+          "sill": 0.6,
+          "head": 3.0,
+          "type": "window",
+          "note": "master suite east window"
+        }
+      ]
+    },
+    {
+      "id": "I01",
+      "rect": [
+        1.75,
+        7.25,
+        21.1,
+        21.25
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            2.3,
+            3.2
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "master suite to walk-in closet"
+        },
+        {
+          "range": [
+            5.3,
+            6.7
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door_double",
+          "note": "gallery to master suite"
+        }
+      ]
+    },
+    {
+      "id": "I02",
+      "rect": [
+        4.75,
+        4.9,
+        14.65,
+        21.1
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "I03",
+      "rect": [
+        1.75,
+        4.75,
+        18.15,
+        18.3
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            2.8,
+            3.7
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "closet to master bath"
+        }
+      ]
+    },
+    {
+      "id": "I04",
+      "rect": [
+        1.75,
+        7.25,
+        14.5,
+        14.65
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            6.05,
+            7.1
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "gallery to west corridor"
+        }
+      ]
+    },
+    {
+      "id": "I05",
+      "rect": [
+        5.75,
+        5.9,
+        11.0,
+        14.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            12.0,
+            12.9
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "corridor to study"
+        }
+      ]
+    },
+    {
+      "id": "I06",
+      "rect": [
+        1.75,
+        7.25,
+        10.85,
+        11.0
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            6.1,
+            7.05
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "corridor to guest suite"
+        }
+      ]
+    },
+    {
+      "id": "I07",
+      "rect": [
+        1.75,
+        7.25,
+        6.5,
+        6.65
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            2.6,
+            3.4
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "guest suite to bath"
+        },
+        {
+          "range": [
+            5.1,
+            6.7
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "opening",
+          "note": "vestibule to guest suite"
+        }
+      ]
+    },
+    {
+      "id": "I08",
+      "rect": [
+        4.35,
+        4.5,
+        4.7,
+        6.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "G01",
+      "rect": [
+        7.5,
+        28.0,
+        20.5,
+        20.75
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            8.2,
+            24.6
+          ],
+          "sill": 0.0,
+          "head": 4.2,
+          "type": "glazing",
+          "note": "great room sliding glass to covered terrace"
+        },
+        {
+          "range": [
+            26.3,
+            27.3
+          ],
+          "sill": 1.2,
+          "head": 2.4,
+          "type": "window",
+          "note": "pantry"
+        }
+      ]
+    },
+    {
+      "id": "G02",
+      "rect": [
+        7.5,
+        28.0,
+        14.25,
+        14.5
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            8.0,
+            15.3
+          ],
+          "sill": 0.0,
+          "head": 4.2,
+          "type": "glazing",
+          "note": "living room glass to pool court"
+        },
+        {
+          "range": [
+            15.75,
+            19.75
+          ],
+          "sill": 0.0,
+          "head": 4.2,
+          "type": "opening",
+          "note": "foyer opens into great room"
+        },
+        {
+          "range": [
+            20.25,
+            25.0
+          ],
+          "sill": 0.0,
+          "head": 4.2,
+          "type": "glazing",
+          "note": "kitchen glass to sunken lounge"
+        },
+        {
+          "range": [
+            26.2,
+            27.2
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "back lobby to court"
+        }
+      ]
+    },
+    {
+      "id": "F01",
+      "rect": [
+        15.5,
+        15.75,
+        11.0,
+        14.25
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": []
+    },
+    {
+      "id": "F02",
+      "rect": [
+        19.75,
+        20.0,
+        11.0,
+        14.25
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": []
+    },
+    {
+      "id": "F03",
+      "rect": [
+        15.5,
+        20.0,
+        11.0,
+        11.25
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": [
+        {
+          "range": [
+            16.75,
+            18.75
+          ],
+          "sill": 0.0,
+          "head": 3.2,
+          "type": "door_entrance",
+          "note": "2.0 m timber pivot entrance door"
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "rect": [
+        25.35,
+        25.5,
+        14.5,
+        20.5
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            19.0,
+            19.9
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "kitchen to pantry"
+        },
+        {
+          "range": [
+            14.7,
+            16.0
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "opening",
+          "note": "kitchen to back lobby"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "rect": [
+        25.5,
+        28.0,
+        18.35,
+        18.5
+      ],
+      "z0": -0.35,
+      "top": 3.0,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "P03",
+      "rect": [
+        25.5,
+        28.0,
+        16.2,
+        16.35
+      ],
+      "z0": -0.35,
+      "top": 3.0,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            26.3,
+            27.2
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "back lobby to laundry"
+        }
+      ]
+    },
+    {
+      "id": "E01",
+      "rect": [
+        28.0,
+        34.65,
+        26.25,
+        26.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            30.5,
+            33.8
+          ],
+          "sill": 0.6,
+          "head": 3.0,
+          "type": "window",
+          "note": "bedroom 3 north"
+        },
+        {
+          "range": [
+            28.65,
+            29.35
+          ],
+          "sill": 1.6,
+          "head": 2.7,
+          "type": "window",
+          "note": "powder high window"
+        }
+      ]
+    },
+    {
+      "id": "E02",
+      "rect": [
+        34.4,
+        34.65,
+        3.05,
+        26.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": [
+        {
+          "range": [
+            22.6,
+            25.8
+          ],
+          "sill": 0.0,
+          "head": 3.3,
+          "type": "glazing",
+          "note": "bedroom 3 garden glazing"
+        },
+        {
+          "range": [
+            20.6,
+            21.8
+          ],
+          "sill": 1.6,
+          "head": 2.7,
+          "type": "window",
+          "note": "bath high window"
+        },
+        {
+          "range": [
+            16.5,
+            19.8
+          ],
+          "sill": 0.0,
+          "head": 3.3,
+          "type": "glazing",
+          "note": "bedroom 2 garden glazing"
+        },
+        {
+          "range": [
+            14.5,
+            15.7
+          ],
+          "sill": 1.6,
+          "head": 2.7,
+          "type": "window",
+          "note": "bath high window"
+        },
+        {
+          "range": [
+            10.0,
+            13.0
+          ],
+          "sill": 2.2,
+          "head": 3.0,
+          "type": "window",
+          "note": "media clerestory"
+        }
+      ]
+    },
+    {
+      "id": "E03",
+      "rect": [
+        28.0,
+        34.65,
+        3.05,
+        3.3
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_STN_Andesite_Rough",
+      "openings": [
+        {
+          "range": [
+            28.9,
+            33.9
+          ],
+          "sill": -0.15,
+          "head": 2.4,
+          "type": "garage_door",
+          "note": "sectional garage door"
+        }
+      ]
+    },
+    {
+      "id": "E04a",
+      "rect": [
+        28.0,
+        28.25,
+        3.05,
+        14.25
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            10.0,
+            11.0
+          ],
+          "sill": 0.0,
+          "head": 2.7,
+          "type": "door_glass",
+          "note": "east corridor to pool court"
+        },
+        {
+          "range": [
+            4.5,
+            5.4
+          ],
+          "sill": -0.15,
+          "head": 2.4,
+          "type": "door",
+          "note": "garage side door"
+        }
+      ]
+    },
+    {
+      "id": "E04b",
+      "rect": [
+        28.0,
+        28.25,
+        14.25,
+        20.75
+      ],
+      "z0": -0.35,
+      "top": 4.6,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": [
+        {
+          "range": [
+            14.7,
+            16.0
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "opening",
+          "note": "back lobby to east corridor"
+        }
+      ]
+    },
+    {
+      "id": "E04c",
+      "rect": [
+        28.0,
+        28.25,
+        20.75,
+        26.5
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "exterior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Render_Sand",
+      "openings": []
+    },
+    {
+      "id": "E05",
+      "rect": [
+        29.75,
+        29.9,
+        9.05,
+        26.25
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            22.6,
+            23.5
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "corridor to bedroom 3"
+        },
+        {
+          "range": [
+            16.5,
+            17.4
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "corridor to bedroom 2"
+        },
+        {
+          "range": [
+            12.8,
+            13.8
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door_double",
+          "note": "corridor to media room"
+        }
+      ]
+    },
+    {
+      "id": "E06",
+      "rect": [
+        28.25,
+        29.75,
+        24.3,
+        24.45
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            28.55,
+            29.45
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "corridor to powder room"
+        }
+      ]
+    },
+    {
+      "id": "E07",
+      "rect": [
+        29.9,
+        34.4,
+        22.1,
+        22.25
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            32.3,
+            33.1
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "bedroom 3 to bath"
+        },
+        {
+          "range": [
+            30.3,
+            31.4
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "opening",
+          "note": "bedroom 3 to wardrobe"
+        }
+      ]
+    },
+    {
+      "id": "E08",
+      "rect": [
+        31.75,
+        31.9,
+        20.3,
+        22.1
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "E09",
+      "rect": [
+        29.9,
+        34.4,
+        20.15,
+        20.3
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "E10",
+      "rect": [
+        29.9,
+        34.4,
+        16.0,
+        16.15
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            32.3,
+            33.1
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "bedroom 2 to bath"
+        },
+        {
+          "range": [
+            30.3,
+            31.4
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "opening",
+          "note": "bedroom 2 to wardrobe"
+        }
+      ]
+    },
+    {
+      "id": "E11",
+      "rect": [
+        31.75,
+        31.9,
+        14.2,
+        16.0
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "E12",
+      "rect": [
+        29.9,
+        34.4,
+        14.05,
+        14.2
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": []
+    },
+    {
+      "id": "E13",
+      "rect": [
+        28.25,
+        34.4,
+        8.8,
+        9.05
+      ],
+      "z0": -0.35,
+      "top": 3.65,
+      "kind": "interior",
+      "mat": "M_PLS_Lime_Warm",
+      "mat_outer": "M_PLS_Lime_Warm",
+      "openings": [
+        {
+          "range": [
+            28.55,
+            29.45
+          ],
+          "sill": 0.0,
+          "head": 2.4,
+          "type": "door",
+          "note": "corridor to garage (fire door)"
+        }
+      ]
+    }
+  ],
+  "roofs": [
+    {
+      "id": "RF01",
+      "name": "West_Wing_Roof",
+      "rects": [
+        [
+          0.9,
+          8.7,
+          3.85,
+          14.25
+        ],
+        [
+          0.9,
+          7.5,
+          14.25,
+          20.75
+        ],
+        [
+          0.9,
+          8.7,
+          20.75,
+          27.1
+        ]
+      ],
+      "z": 3.65,
+      "thickness": 0.3,
+      "fascia": 0.45,
+      "mat": "M_PLS_Render_Sand",
+      "soffit_mat": "M_WD_Teak_Oiled"
+    },
+    {
+      "id": "RF02",
+      "name": "Great_Room_Roof",
+      "rects": [
+        [
+          7.5,
+          28.0,
+          12.75,
+          22.25
+        ]
+      ],
+      "z": 4.6,
+      "thickness": 0.35,
+      "fascia": 0.55,
+      "mat": "M_PLS_Render_Sand",
+      "soffit_mat": "M_WD_Teak_Oiled",
+      "note": "1.5 m overhangs over both glazed facades"
+    },
+    {
+      "id": "RF03",
+      "name": "Entrance_Canopy",
+      "rects": [
+        [
+          14.9,
+          20.6,
+          9.6,
+          12.75
+        ]
+      ],
+      "z": 4.6,
+      "thickness": 0.35,
+      "fascia": 0.55,
+      "mat": "M_PLS_Render_Sand",
+      "soffit_mat": "M_WD_Teak_Oiled",
+      "note": "Projects 1.4 m over the entry deck"
+    },
+    {
+      "id": "RF04",
+      "name": "East_Wing_Roof",
+      "rects": [
+        [
+          26.8,
+          35.25,
+          2.45,
+          14.25
+        ],
+        [
+          28.0,
+          35.25,
+          14.25,
+          20.75
+        ],
+        [
+          26.8,
+          35.25,
+          20.75,
+          27.1
+        ]
+      ],
+      "z": 3.65,
+      "thickness": 0.3,
+      "fascia": 0.45,
+      "mat": "M_PLS_Render_Sand",
+      "soffit_mat": "M_WD_Teak_Oiled"
+    },
+    {
+      "id": "RF05",
+      "name": "Terrace_Roof",
+      "rects": [
+        [
+          9.2,
+          21.8,
+          20.75,
+          25.05
+        ]
+      ],
+      "z": 3.6,
+      "thickness": 0.3,
+      "fascia": 0.4,
+      "mat": "M_PLS_Render_Sand",
+      "soffit_mat": "M_WD_Teak_Oiled"
+    }
+  ],
+  "plan_resolutions": [
+    {
+      "id": "PR01",
+      "issue": "The drawing is not to scale with its own labels (pool drawn about 14.7 x 3.6 m, living area drawn about 12 m wide).",
+      "resolution": "Labelled sizes and the 36 x 28 m plot are authoritative; the drawing is used for room positions and adjacency only."
+    },
+    {
+      "id": "PR02",
+      "issue": "The foyer doors open straight onto the pool entry steps.",
+      "resolution": "A 2.0 m stone entry deck sits between the foyer and the pool; pool entry steps moved to the pool's north-west corner."
+    },
+    {
+      "id": "PR03",
+      "issue": "The pool sits between the street gate and the front door, blocking the arrival path.",
+      "resolution": "Arrival forecourt at -0.45 m with steps up at both pool ends (as drawn); the infinity edge faces the arrival court as a reflecting water feature."
+    },
+    {
+      "id": "PR04",
+      "issue": "Guest suite (4.8 m) is narrower than the 5.5 m west wing.",
+      "resolution": "Room is 5.5 m wide: 4.8 m clear plus a 0.6 m built-in wardrobe."
+    },
+    {
+      "id": "PR05",
+      "issue": "Garage (6.0 m) and east wing width differ.",
+      "resolution": "Garage is 6.15 m wide, 0.15 m over target."
+    },
+    {
+      "id": "PR06",
+      "issue": "Media room 5.0 x 4.5 m does not fit beside the 1.5 m corridor in the 6.15 m wing.",
+      "resolution": "Media room turned to 4.5 m (E-W) x 5.0 m (N-S); same 22.5 m2."
+    },
+    {
+      "id": "PR07",
+      "issue": "Dining (4.5 m) and kitchen (4.0 m) depths differ from the 6.0 m living depth in one open-plan band.",
+      "resolution": "One 6.0 m deep great room; dining and kitchen sizes are furniture zones inside it."
+    },
+    {
+      "id": "PR08",
+      "issue": "Powder room has no legible size.",
+      "resolution": "1.5 x 1.8 m at the north end of the east corridor."
+    },
+    {
+      "id": "PR09",
+      "issue": "Bedroom 2 and 3 baths (2.5 m) leave 1.85 m of the wing unused beside them.",
+      "resolution": "Walk-in wardrobes (1.85 x 1.8 m) for bedrooms 2 and 3."
+    },
+    {
+      "id": "PR10",
+      "issue": "The site-map board used earlier showed hip roofs; this plan's front elevation shows flat contemporary roofs.",
+      "resolution": "Flat roofs with 1.2-1.5 m overhangs and a raised great-room and entrance roof, following the elevation."
+    },
+    {
+      "id": "PR11",
+      "issue": "Garage door is about 3 m from the south boundary.",
+      "resolution": "Assumes the street runs along the south boundary; confirm site access."
+    },
+    {
+      "id": "PR12",
+      "issue": "Built-up area target about 420 m2.",
+      "resolution": "Rationalised plan measures about 436 m2 enclosed (about 4% over), excluding the 48 m2 covered terrace."
+    }
+  ]
+}
