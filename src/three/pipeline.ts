@@ -34,16 +34,25 @@ export function buildPipeline(renderer: WebGPURenderer, scene: Scene, camera: Pe
   };
 
   let hdr;
+  // Scene passes, in render order, for precompile() below.
+  const passes: ReturnType<typeof pass>[] = [];
   if (profile.ao === 'none') {
     const beauty = pass(scene, camera, { samples: 4 });
+    passes.push(beauty);
     hdr = beauty.getTextureNode('output');
   } else {
     // Depth, normals, velocity (and gloss for SSR) without the transparent glass and water.
-    const pre = pass(scene, camera);
+    // samples: 0 on both passes. Left unset, a pass inherits the renderer's 4x MSAA: that wasted
+    // GPU time (TRAA already anti-aliases) and broke TRAA, which copies this depth buffer each
+    // frame and WebGPU can't copy a multisampled depth buffer (the repeating console error).
+    const pre = pass(scene, camera, { samples: 0 });
     pre.transparent = false;
+    passes.push(pre);
     // SSR reads a "reflectivity" channel: metals fully, glossy dielectrics (marble, lacquer,
     // polished stone) by how smooth they are, matte surfaces not at all.
-    const reflectivity = max(metalness, float(1).sub(roughness).pow(4).mul(0.35));
+    // Metals are weighted by gloss too: brushed brass at full strength made SSR sparkle on thin
+    // table legs (few pixels, noisy rays), so rougher metal leans on the environment map instead.
+    const reflectivity = max(metalness.mul(float(1).sub(roughness).pow(2)), float(1).sub(roughness).pow(4).mul(0.35));
     pre.setMRT(mrt({ output: packNormalToRGB(normalView), velocity, gloss: vec2(reflectivity, roughness) }));
     (pre.getTexture('output') as { type: number }).type = UnsignedByteType;
     (pre.getTexture('gloss') as { type: number }).type = UnsignedByteType;
@@ -59,7 +68,8 @@ export function buildPipeline(renderer: WebGPURenderer, scene: Scene, camera: Pe
     aoPass.thickness.value = 0.6;
     disposers.push(aoPass);
 
-    const beauty = pass(scene, camera);
+    const beauty = pass(scene, camera, { samples: 0 });
+    passes.push(beauty);
     beauty.contextNode = builtinAOContext(aoPass.getTextureNode().sample(screenUV).r);
     let color = beauty.getTextureNode('output');
 
@@ -70,9 +80,14 @@ export function buildPipeline(renderer: WebGPURenderer, scene: Scene, camera: Pe
       refl.thickness.value = 0.05;
       refl.quality.value = 0.6;
       disposers.push(refl);
-      color = color.add(refl.rgb) as typeof color;
+      // Clamp reflected radiance: a ray that hits the fireplace flame returns a value far above
+      // white, which TRAA can't average away and shows as sparkles.
+      color = color.add(refl.rgb.min(vec3(1.5))) as typeof color;
     }
 
+    // Firefly clamp before temporal AA: lone ultra-bright pixels (flame, sun glints on brass) flicker
+    // under jitter. 12 is far above anything lit, so bloom still sees the flame as bright.
+    color = color.min(vec4(12, 12, 12, 1)) as typeof color;
     const resolved = traa(color, preDepth, preVelocity, camera);
     resolved.useSubpixelCorrection = false;
     disposers.push(resolved);
@@ -80,8 +95,8 @@ export function buildPipeline(renderer: WebGPURenderer, scene: Scene, camera: Pe
   }
 
   // Bloom only catches what is genuinely brighter than white (lamp globes, sun glints, flame).
-  const glow = bloom(hdr, 1, 0.25, 1.15);
-  const lit = hdr.add(glow.mul(grade.bloom));
+  const glow = profile.bloom ? bloom(hdr, 1, 0.25, 1.15) : null;
+  const lit = glow ? hdr.add(glow.mul(grade.bloom)) : hdr;
 
   // Tone map (renderer.toneMapping, AgX) + sRGB, then grade in display space.
   const ldr = renderOutput(lit);
@@ -97,7 +112,23 @@ export function buildPipeline(renderer: WebGPURenderer, scene: Scene, camera: Pe
   return {
     grade,
     render() { pipeline.render(); },
+    /**
+     * Builds every scene shader for both passes in parallel (createRenderPipelineAsync) instead of
+     * one at a time inside render(), where each blocking build stalls the GPU process and so the
+     * page's frames. Call after the first frame (so the passes are set up) with rendering paused.
+     */
+    async precompile(onPass?: (done: number, total: number) => void) {
+      for (let i = 0; i < passes.length; i++) {
+        const p = passes[i];
+        const wasTransparent = renderer.transparent;
+        // MSAA path: precompiling the water (it reads the frame behind it) logged a format error
+        // there, so its few transparent shaders build on first draw instead.
+        renderer.transparent = p.transparent && profile.ao !== 'none';
+        try { await p.compileAsync(renderer); } finally { renderer.transparent = wasTransparent; }
+        onPass?.(i + 1, passes.length);
+      }
+    },
     setBloom(on: boolean) { grade.bloom.value = on && profile.bloom ? 0.06 : 0; },
-    dispose() { disposers.forEach((d) => d.dispose()); glow.dispose(); pipeline.dispose(); },
+    dispose() { disposers.forEach((d) => d.dispose()); glow?.dispose(); pipeline.dispose(); },
   };
 }

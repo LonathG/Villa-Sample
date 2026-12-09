@@ -6,6 +6,8 @@ import { SITE } from '@/data/site';
 import type { EngineInfo, VillaEngine } from '@/three/engine';
 import Booking from './Booking';
 import Loader from './Loader';
+import DebugPanel from './DebugPanel';
+import { prefetchFirst } from '@/three/prefetch';
 import SceneLoader from './SceneLoader';
 
 type Status = { phase: 'loading' | 'ready' | 'entered' | 'fallback'; label: string; progress: number };
@@ -23,7 +25,8 @@ export default function Experience() {
   const [openHotspot, setOpenHotspot] = useState<string | null>(null);
   const [info, setInfo] = useState<EngineInfo | null>(null);
   const [loaderGone, setLoaderGone] = useState(false);
-  const hideLoader = useCallback(() => setLoaderGone(true), []);
+  const [debugEngine, setDebugEngine] = useState<VillaEngine | null>(null);
+  const hideLoader = useCallback(() => { performance.mark('villa:loader-gone'); setLoaderGone(true); }, []);
   const [cut, setCut] = useState<{ k: number; progress: number; open: boolean } | null>(null);
   const cutting = useRef(false);
   const sectionPx = () => window.innerHeight * 1.2;
@@ -31,13 +34,22 @@ export default function Experience() {
   // ---- Engine lifecycle ----------------------------------------------------------------------
   useEffect(() => {
     let disposed = false;
+    // Start downloading the models now, while the 3D engine code is still loading. The counter
+    // shows whichever is further along: these downloads (0 to 0.7) or the engine's own stages.
+    let engineF = 0, bytesF = 0, label = 'Loading the residence';
+    const show = () => !disposed && setStatus((s) => (s.phase === 'loading' ? { ...s, label, progress: Math.min(0.99, Math.max(engineF, bytesF * 0.7)) } : s));
+    const stopPrefetch = prefetchFirst((f) => { bytesF = f; show(); });
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    (async () => {
+    // Start on the next tick: in development React mounts, unmounts and remounts once (Strict
+    // Mode), and starting at once would build two full engines on one canvas and stall the tab.
+    const start = setTimeout(async () => {
       try {
+        performance.mark('villa:engine-import-start');
         const { createEngine } = await import('@/three/engine');
+        performance.mark('villa:engine-imported');
         const engine = await createEngine(canvasRef.current!, {
           reducedMotion,
-          onProgress: (label, f) => !disposed && setStatus((s) => ({ ...s, label, progress: f })),
+          onProgress: (l, f) => { if (f >= 0.3) label = l; engineF = f; show(); },
         });
         if (disposed) { engine.dispose(); return; }
         engineRef.current = engine;
@@ -51,14 +63,16 @@ export default function Experience() {
             el.dataset.visible = String(h.visible);
           }
         });
+        if (engine.debug) setDebugEngine(engine);
         setInfo(engine.info());
+        performance.mark('villa:ready');
         setStatus({ phase: 'ready', label: 'Ready', progress: 1 });
       } catch (err) {
         console.warn('[villa] 3D unavailable, showing the image tour', err);
         if (!disposed) setStatus({ phase: 'fallback', label: '', progress: 1 });
       }
-    })();
-    return () => { disposed = true; engineRef.current?.dispose(); engineRef.current = null; };
+    }, 0);
+    return () => { disposed = true; stopPrefetch(); clearTimeout(start); engineRef.current?.dispose(); engineRef.current = null; };
   }, []);
 
   useEffect(() => {
@@ -252,6 +266,7 @@ export default function Experience() {
       {cut && <SceneLoader kicker={CHAPTERS[cut.k].kicker} title={CHAPTERS[cut.k].title} progress={cut.progress} open={cut.open} />}
       {!loaderGone && <Loader progress={status.progress} label={status.label} done={status.phase !== 'loading'} onGone={hideLoader} />}
 
+      {debugEngine && entered && <DebugPanel engine={debugEngine} />}
       {info && entered && <div className="badge">{info.backend} · {info.tier} · {info.fps} fps</div>}
 
       {/* Scroll spacer: one section per chapter */}

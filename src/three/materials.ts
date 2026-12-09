@@ -1,5 +1,8 @@
 import { Color, DoubleSide, MeshStandardNodeMaterial, MeshPhysicalNodeMaterial } from 'three/webgpu';
-import { color, float, mix, mx_fractal_noise_float, mx_noise_float, positionWorld, time, vec3 } from 'three/tsl';
+import {
+  color, float, mix, positionWorld, time, vec3,
+} from 'three/tsl';
+import { mx_fractal_noise_float, mx_noise_float } from './noise';
 import library from '@/data/material_library.json';
 
 type LibEntry = { name: string; base: string; rough: number; tile_m?: number; variation?: number; metal?: number };

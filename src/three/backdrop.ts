@@ -2,9 +2,9 @@ import {
   BufferAttribute, BufferGeometry, Color, DoubleSide, Group, InstancedMesh, MeshBasicNodeMaterial,
 } from 'three/webgpu';
 import {
-  attribute, color, float, mix, mx_fractal_noise_float, mx_noise_float, positionWorld, smoothstep,
-  uniform,
+  attribute, color, float, mix, positionWorld, smoothstep, uniform,
 } from 'three/tsl';
+import { mx_fractal_noise_float, mx_noise_float } from './noise';
 import { b2t, mulberry32 } from './coords';
 import type { QualityProfile } from './quality';
 

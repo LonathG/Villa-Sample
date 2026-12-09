@@ -15,8 +15,9 @@ import manifest from '@/data/web_manifest.json';
 import { b2t } from './coords';
 import { PROFILES, QualityGovernor, TIER_LABEL, detectTier, type QualityProfile } from './quality';
 import { buildShell } from './shell';
-import { buildGarden, wind } from './garden';
+import { wind } from './garden';
 import { buildBackdrop, haze } from './backdrop';
+import { ALL_BUNDLES } from './prefetch';
 import { ARCH_BUNDLES, BUNDLES, loadBundle, updateFixtures, type BundleId } from './assets';
 import { Ambience } from './audio';
 
@@ -46,10 +47,20 @@ function dirFrom(elevDeg: number, azDeg: number, out = new Vector3()) {
 }
 
 export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMotion: boolean; onProgress?: (label: string, f: number) => void }) {
-  const renderer = new WebGPURenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const debug = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search);
+  // GPU timestamp queries only in ?debug: they cost a little and must be read back every frame.
+  const renderer = new WebGPURenderer({ canvas, antialias: true, powerPreference: 'high-performance', trackTimestamp: debug });
   await renderer.init();
+  performance.mark('villa:renderer-init');
   const isWebGPU = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend === true;
-  const profile: QualityProfile = PROFILES[detectTier(isWebGPU)];
+  const profile: QualityProfile = { ...PROFILES[detectTier(isWebGPU)] };
+  if (debug) {
+    // Diagnostics: ?ao=none|gtao-half|gtao-full, ?ssr=0|1, ?bloom=0|1 override single effects.
+    const sp = new URLSearchParams(location.search);
+    const ao = sp.get('ao'); if (ao === 'none' || ao === 'gtao-half' || ao === 'gtao-full') profile.ao = ao;
+    if (sp.has('ssr')) profile.ssr = sp.get('ssr') === '1';
+    if (sp.has('bloom')) profile.bloom = sp.get('bloom') === '1';
+  }
   setTextureTier(profile.tier);
   const basePR = () => Math.min(window.devicePixelRatio || 1, profile.maxPixelRatio);
   renderer.setPixelRatio(basePR());
@@ -117,15 +128,12 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   opts.onProgress?.('Building the villa', 0.1);
   const shell = buildShell(profile.tier);
   scene.add(shell.root);
-  opts.onProgress?.('Planting the garden', 0.2);
-  const garden = buildGarden(profile);
-  scene.add(garden.root);
   const backdrop = buildBackdrop(profile);
   if (!location.search.includes('nobackdrop')) scene.add(backdrop.root);
   if (location.search.includes('noshadow')) key.castShadow = false;
 
   // ---- Frame graph (AO, SSR, TRAA, bloom, grade): see pipeline.ts -----------------------------
-  const pipeline = buildPipeline(renderer, scene, camera, profile);
+  let pipeline = buildPipeline(renderer, scene, camera, profile);
   const setBloom = (on: boolean) => pipeline.setBloom(on);
 
   // Sun shadow frustum centred a little ahead of the camera, snapped to whole texels so the
@@ -155,7 +163,6 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   const governor = new QualityGovernor((scale, level) => {
     renderer.setPixelRatio(basePR() * scale);
     setBloom(profile.bloom && level < 1);
-    garden.setDensity(level >= 2 ? 0.45 : 1);
   });
 
   // ---- Time of day --------------------------------------------------------------------------
@@ -358,6 +365,23 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   const onPointer = (e: PointerEvent) => pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
   window.addEventListener('pointermove', onPointer);
 
+  // ---- ?debug: GPU timing and feature switches (see components/DebugPanel.tsx) ---------------
+  const dbg = { gpu: [] as number[], cpu: [] as number[], draws: 0, tris: 0, timer: false, resolving: false, holdGovernor: false };
+  const variant = { ao: profile.ao, ssr: profile.ssr, bloom: profile.bloom };
+  const rebuildPipeline = () => {
+    pipeline.dispose();
+    pipeline = buildPipeline(renderer, scene, camera, { ...profile, ...variant });
+  };
+  const poolMesh = () => scene.getObjectByName('WTR_S08_PoolWater');
+  const features: Record<DebugFeature, { label: string; get(): boolean; set(on: boolean): void }> = {
+    resolution: { label: basePR() > 1 ? `Full resolution (×${basePR().toFixed(2)} vs ×1)` : 'Resolution (already ×1)', get: () => renderer.getPixelRatio() > 1.001 || basePR() <= 1, set: (on) => renderer.setPixelRatio(on ? basePR() : 1) },
+    shadows: { label: 'Sun shadows', get: () => key.castShadow, set: (on) => { key.castShadow = on; } },
+    ao: { label: profile.ao === 'none' ? 'Ambient occlusion (off in this profile)' : 'AO + pre-pass + TRAA', get: () => variant.ao !== 'none', set: (on) => { if (profile.ao === 'none') return; variant.ao = on ? profile.ao : 'none'; if (!on) variant.ssr = false; else variant.ssr = profile.ssr; rebuildPipeline(); } },
+    ssr: { label: profile.ssr ? 'Screen-space reflections' : 'Reflections (off in this profile)', get: () => variant.ssr, set: (on) => { if (!profile.ssr || variant.ao === 'none') return; variant.ssr = on; rebuildPipeline(); } },
+    bloom: { label: profile.bloom ? 'Bloom' : 'Bloom (off in this profile)', get: () => variant.bloom, set: (on) => { if (!profile.bloom) return; variant.bloom = on; rebuildPipeline(); } },
+    pool: { label: 'Pool water', get: () => poolMesh()?.visible ?? false, set: (on) => { const m = poolMesh(); if (m) m.visible = on; } },
+    backdrop: { label: 'Hills backdrop', get: () => backdrop.root.visible, set: (on) => { backdrop.root.visible = on; } },
+  };
   const listeners = new Set<(f: FrameInfo) => void>();
   const projected = new Vector3();
   const resize = () => {
@@ -374,10 +398,24 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   const right = new Vector3();
   applyTimeOfDay();
 
+  let frameNo = 0;
+  const slowFrames: { at: number; ms: number; builds?: number; pipelines?: number; vs?: number; fs?: number }[] = [];
+  if (debug) Object.assign(window as object, { __villaSlow: slowFrames, __villaRenderer: renderer, __villaScene: scene });
+  const frameWaiters = new Set<() => void>();
+  // WebGPU: draw nothing behind the loading screen until every shader is precompiled (below).
+  // Drawing the stand-in shell meanwhile built ~110 shaders one at a time, which blocked frames
+  // for ~8 s. One "prime" frame with the scene hidden sets up the post passes and their shaders.
+  const precompileOn = isWebGPU && !location.search.includes('noprecompile');
+  let holdRender = precompileOn;
+  let primeFrame = precompileOn;
+  let compiling = false;
+  if (precompileOn) setTimeout(() => { holdRender = false; }, 45000); // safety: never stay blank
+  const jumpTo = (p: number) => { progress = progressTarget = p; snapFrames = 3; };
   renderer.setAnimationLoop(() => {
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
-    governor.sample(now - last, now);
+    if (!dbg.holdGovernor) governor.sample(now - last, now);
+    dbg.cpu.push(now - last); if (dbg.cpu.length > 60) dbg.cpu.shift();
     last = now;
 
     if (Math.abs(todTarget - tod) > 1e-3) {
@@ -386,7 +424,10 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
       applyTimeOfDay();
       envDirty = true;
     }
-    if (envDirty && now - lastEnv > 400) {
+    // Not during precompile: compileAsync leaves the pass's render target and MRT set on the
+    // renderer between awaits, and a PMREM render then built the sky shader against the pre-pass
+    // outputs (an invalid pipeline that broke the pre-pass every frame).
+    if (envDirty && !compiling && now - lastEnv > 400) {
       envRT?.dispose();
       envRT = pmrem.fromScene(envScene, 0, 0.1, 2000) as unknown as RenderTarget;
       scene.environment = envRT.texture;
@@ -452,7 +493,36 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
 
     fitShadow();
     updateFixtures(fixtureLevel, interiorMix);
-    pipeline.render();
+    const tr0 = debug ? performance.now() : 0;
+    if (primeFrame) {
+      primeFrame = false;
+      const shown = scene.children.map((c) => c.visible);
+      scene.children.forEach((c) => { c.visible = false; });
+      pipeline.render();
+      scene.children.forEach((c, i) => { c.visible = shown[i]; });
+    } else if (!holdRender) pipeline.render();
+    if (debug) {
+      const ms = performance.now() - tr0;
+      if (ms > 80) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        const r = renderer as any;
+        slowFrames.push({ at: Math.round(tr0), ms: Math.round(ms), builds: r._nodes?.nodeBuilderCache?.size, pipelines: r._pipelines?.caches?.size, vs: r._pipelines?.programs?.vertex?.size, fs: r._pipelines?.programs?.fragment?.size });
+      }
+    }
+    // Timeline marks for the first frames (read with performance.getEntriesByType('mark')).
+    frameWaiters.forEach((f) => f());
+    if (frameNo < 60) { frameNo++; if (frameNo === 1 || frameNo === 10 || frameNo === 60) performance.mark(`villa:frame-${frameNo}`); }
+    if (debug) {
+      const ri = renderer.info.render as { drawCalls?: number; calls?: number; triangles: number };
+      dbg.draws = ri.drawCalls ?? ri.calls ?? 0;
+      dbg.tris = ri.triangles;
+      if (!dbg.resolving) {
+        dbg.resolving = true;
+        renderer.resolveTimestampsAsync('render').then((ms) => {
+          if (typeof ms === 'number' && ms > 0) { dbg.timer = true; dbg.gpu.push(ms); if (dbg.gpu.length > 60) dbg.gpu.shift(); }
+        }).catch(() => {}).finally(() => { dbg.resolving = false; });
+      }
+    }
 
     if (listeners.size) {
       const hs: HotspotScreen[] = [];
@@ -469,9 +539,14 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   });
 
   // The authored architecture replaces the procedural stand-in; if any part fails, the stand-in stays.
-  // Progress is real: downloaded bytes of the architecture and the first room (0.3 to 0.9),
-  // then the shaders are compiled up front so the first scroll doesn't hitch (0.9 to 1).
-  const first: BundleId[] = [...ARCH_BUNDLES, 's02_living'];
+  // Loading has two real stages behind the loading screen:
+  //  1. every bundle is downloaded and parsed (0.3 to 0.7, by bytes);
+  //  2. warm-up: the camera visits each scene for a couple of frames through the real post
+  //     pipeline, so WebGPU builds every shader now (0.7 to 1) rather than on the first frame
+  //     (which used to freeze for ~8 s) or when the visitor first enters a room (a stutter).
+  //     renderer.compileAsync can't do this: the post passes use their own render targets and
+  //     contexts, so their shaders differ from what it compiles.
+  const first: BundleId[] = [...ALL_BUNDLES];
   const bytes = new Map<BundleId, [number, number]>();
   const report = () => {
     let got = 0, all = 0;
@@ -480,15 +555,57 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
       const total = t || BUNDLE_BYTES_GUESS;
       got += Math.min(l, total); all += total;
     }
-    opts.onProgress?.('Loading the residence', 0.3 + 0.6 * (all ? got / all : 0));
+    opts.onProgress?.('Loading the residence', 0.3 + 0.4 * (all ? got / all : 0));
   };
   opts.onProgress?.('Loading the residence', 0.3);
   const arch = await Promise.all(first.map((id) => ensureBundle(id, (l, t) => { bytes.set(id, [l, t]); report(); })));
   if (arch.slice(0, ARCH_BUNDLES.length).every(Boolean)) shell.arch.visible = false;
-  opts.onProgress?.('Preparing materials', 0.9);
-  try {
-    await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 15000))]);
-  } catch (e) { console.warn('[villa] shader precompile skipped', e); }
+  performance.mark('villa:bundles-loaded');
+
+  // Precompile (WebGPU): every mesh's shaders for both scene passes are handed to the GPU at once
+  // with createRenderPipelineAsync, so the driver compiles them in parallel. Drawing them one by
+  // one inside render() compiled them serially and blocked frames (~10 to 30 s on a fast PC).
+  // Frustum culling is lifted so rooms out of view are included; drawing pauses meanwhile (the
+  // loading screen covers the canvas). WebGL is skipped: compileAsync fails there.
+  if (precompileOn) {
+    const lifted: { frustumCulled: boolean }[] = [];
+    scene.traverse((o) => { if ((o as { isMesh?: boolean }).isMesh && o.frustumCulled) { o.frustumCulled = false; lifted.push(o); } });
+    holdRender = true;
+    compiling = true;
+    try {
+      await Promise.race([
+        pipeline.precompile((d, t) => opts.onProgress?.('Preparing the rooms', 0.7 + 0.2 * (d / t))),
+        new Promise((r) => setTimeout(r, 30000)), // never hang the loader on a driver problem
+      ]);
+    } catch (e) {
+      console.warn('[villa] shader precompile failed, shaders will build on first draw', e);
+    } finally {
+      holdRender = false;
+      compiling = false;
+      lifted.forEach((o) => { o.frustumCulled = true; });
+    }
+    performance.mark('villa:precompiled');
+  }
+
+  // Warm-up (see above). Each step waits for two rendered frames, or 1.5 s if the tab is hidden
+  // and isn't drawing, so loading can never hang.
+  const frames = (n: number) => new Promise<void>((resolve) => {
+    if (document.hidden) { resolve(); return; } // a background tab draws nothing; don't wait
+    let left = n;
+    const done = () => { clearTimeout(timer); frameWaiters.delete(step); resolve(); };
+    const step = () => { if (--left <= 0) done(); };
+    const timer = setTimeout(done, 1500);
+    frameWaiters.add(step);
+  });
+  const stops = CHAPTERS.map((_, k) => k);
+  for (let i = 0; i < stops.length; i++) {
+    jumpTo(stops[i]);
+    await frames(2);
+    opts.onProgress?.('Preparing the rooms', 0.9 + 0.1 * ((i + 1) / stops.length));
+  }
+  jumpTo(-1);
+  await frames(1);
+  performance.mark('villa:warmed-up');
   opts.onProgress?.('Ready', 1);
   try { localStorage.removeItem('villa.loading'); } catch {}
 
@@ -498,10 +615,10 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
     /** Tour position in chapter units: -1 = intro camera, 0..N-1 = chapters. */
     setProgress(p: number) { progressTarget = MathUtils.clamp(p, -1, CHAPTERS.length - 1); },
     /** Cut straight to a tour position: camera, exposure and doors land at once, with no easing. */
-    jumpProgress(p: number) { progress = progressTarget = p; snapFrames = 3; },
+    jumpProgress(p: number) { jumpTo(p); },
     /**
      * Get a scene ready before cutting to it: downloads the bundles around chapter k (reporting
-     * real byte progress 0..0.85), then compiles their shaders (0.85..1) so the cut doesn't hitch.
+     * real byte progress).
      */
     async prepareChapter(k: number, onProgress?: (f: number) => void) {
       const ids = new Set<BundleId>();
@@ -512,14 +629,10 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
       const report = () => {
         let got = 0, all = 0;
         for (const id of fresh) { const [l, t] = bytes.get(id) ?? [0, 0]; const tot = t || BUNDLE_BYTES_GUESS; got += Math.min(l, tot); all += tot; }
-        onProgress?.(all ? 0.85 * (got / all) : 0.85);
+        onProgress?.(all ? got / all : 1);
       };
       report();
       await Promise.all(list.map((id) => ensureBundle(id, (l, t) => { bytes.set(id, [l, t]); report(); })));
-      onProgress?.(0.85);
-      if (fresh.length) {
-        try { await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 8000))]); } catch {}
-      }
       onProgress?.(1);
     },
     setTimeOfDay(t: TimeOfDay) { todTarget = TOD_INDEX[t]; },
@@ -536,6 +649,20 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
       }
     },
     audio(on: boolean) { if (on) { ambience.start(); applyTimeOfDay(); } else ambience.stop(); },
+    /** ?debug only: live timings and switches for measuring what each feature costs. */
+    debug: debug ? {
+      stats(): DebugStats {
+        // Median, not mean: one slow frame (a shader compiling after a switch) must not skew it.
+        const avg = (a: number[]) => { if (!a.length) return 0; const b = [...a].sort((x, y) => x - y); return b[b.length >> 1]; };
+        return { timer: dbg.timer, gpuMs: avg(dbg.gpu), cpuMs: avg(dbg.cpu), drawCalls: dbg.draws, triangles: dbg.tris, pixelRatio: renderer.getPixelRatio(), backend: isWebGPU ? 'WebGPU' : 'WebGL 2', tier: TIER_LABEL[profile.tier] };
+      },
+      /** Clears the rolling averages so a new measurement starts clean. */
+      reset() { dbg.gpu.length = 0; dbg.cpu.length = 0; },
+      samples: () => (dbg.timer ? dbg.gpu.length : dbg.cpu.length),
+      holdGovernor(on: boolean) { dbg.holdGovernor = on; },
+      features: () => (Object.keys(features) as DebugFeature[]).map((id) => ({ id, label: features[id].label, on: features[id].get() })),
+      set(id: DebugFeature, on: boolean) { features[id].set(on); },
+    } : null,
     preload(ids: BundleId[]) { ids.forEach((id) => ensureBundle(id)); },
     onFrame(cb: (f: FrameInfo) => void) { listeners.add(cb); return () => listeners.delete(cb); },
     dispose() {
@@ -553,3 +680,5 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
 }
 
 export type VillaEngine = Awaited<ReturnType<typeof createEngine>>;
+export type DebugFeature = 'resolution' | 'shadows' | 'ao' | 'ssr' | 'bloom' | 'pool' | 'backdrop';
+export type DebugStats = { timer: boolean; gpuMs: number; cpuMs: number; drawCalls: number; triangles: number; pixelRatio: number; backend: string; tier: string };

@@ -1,10 +1,14 @@
-import { DoubleSide, EnvironmentNode, Material, Mesh, MeshStandardNodeMaterial, Object3D, SRGBColorSpace } from 'three/webgpu';
+import { BufferGeometry, DoubleSide, EnvironmentNode, Material, Mesh, MeshStandardNodeMaterial, Object3D, SRGBColorSpace } from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { color, float, lights, mix, mx_noise_float, positionLocal, sin, time, uv, vec3 } from 'three/tsl';
+import {
+  color, float, lights, mix, positionLocal, sin, time, vec3,
+} from 'three/tsl';
+import { mx_noise_float } from './noise';
 import manifest from '@/data/web_manifest.json';
 import { glassMaterial } from './materials';
 import { enhanceMaterial } from './surfaces';
+import { modelUrl, takePrefetched } from './prefetch';
 
 /** Bundles exported from Blender (see villa-01/exports/web_manifest.json), re-optimised by scripts/optimize-assets.mjs. */
 export const BUNDLES = Object.fromEntries(
@@ -21,11 +25,14 @@ export const PLANT_ANCHORS = manifest.planting_anchors as unknown as PlantAnchor
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
-function flameMaterial() {
+function flameMaterial(geo: BufferGeometry) {
   // Flickering flame curtain: vertical fade with scrolling noise for the licks.
   const m = new MeshStandardNodeMaterial({ transparent: true, depthWrite: false, side: DoubleSide });
   const n = mx_noise_float(vec3(positionLocal.x.mul(6), positionLocal.y.mul(3).sub(time.mul(2.5)), time.mul(0.7)));
-  const h = uv().y;
+  // Height 0..1 up the flame from the mesh bounds (the exported flame meshes carry no UVs).
+  geo.computeBoundingBox();
+  const { min, max } = geo.boundingBox!;
+  const h = positionLocal.y.sub(min.y).div(Math.max(1e-4, max.y - min.y)).clamp(0, 1);
   const a = float(1).sub(h).mul(n.mul(0.5).add(0.6)).clamp(0, 1);
   m.colorNode = color(0x000000);
   m.emissiveNode = mix(color(0xff5a12), color(0xffd27a), a).mul(a.mul(4).add(sin(time.mul(17)).mul(0.15)));
@@ -60,6 +67,7 @@ export function updateFixtures(night: number, interior: number) {
  * (the bake already has the sun) and keep the environment only for reflections.
  */
 const lmCache = new Map<Material, Material>();
+const NO_LIGHTS = lights([]);
 /** Environment that only adds reflections: the bake already holds the sky's diffuse light. */
 class ReflectionsOnlyEnvironment extends EnvironmentNode {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -84,7 +92,7 @@ function applyLightmap(m: Material, src: Material): Material {
   t.lightMap.needsUpdate = true;
   t.lightMapIntensity = Number(ex.lightmap_scale ?? 1) * Math.PI; // Lambert divides irradiance by PI
   t.aoMap = null;
-  t.lightsNode = lights([]); // the sun is in the bake
+  t.lightsNode = NO_LIGHTS; // the sun is in the bake (one shared node, so baked materials share shaders)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (t as any).setupEnvironment = function (builder: any) {
     const env = MeshStandardNodeMaterial.prototype.setupEnvironment.call(this, builder) as EnvironmentNode | null;
@@ -99,7 +107,11 @@ function applyLightmap(m: Material, src: Material): Material {
 const matName = (m: Material | Material[]) => (Array.isArray(m) ? m[0]?.name : m?.name) ?? '';
 
 export async function loadBundle(id: BundleId, tier: 'high' | 'low', onBytes?: (loaded: number, total: number) => void): Promise<Object3D> {
-  const gltf = await loader.loadAsync(`/models/${id}.${tier}.glb`, (e) => onBytes?.(e.loaded, e.total));
+  const url = modelUrl(id, tier);
+  // Use the download the page started before the engine loaded, if there is one.
+  const pre = takePrefetched(url, onBytes);
+  const buf = pre ? await pre.catch(() => null) : null;
+  const gltf = buf ? await loader.parseAsync(buf, '/models/') : await loader.loadAsync(url, (e) => onBytes?.(e.loaded, e.total));
   const root = gltf.scene;
   root.name = `GLB_${id}`;
   const hide: Object3D[] = [];
@@ -111,7 +123,7 @@ export async function loadBundle(id: BundleId, tier: 'high' | 'low', onBytes?: (
     if (/^WTR_|LND_SITE_Ground/.test(name) || mat === 'M_WTR_Pool') { hide.push(mesh); return; }
     mesh.castShadow = !/Curtain|Flame|LGT_|Glass/.test(name);
     mesh.receiveShadow = true;
-    if (mat === 'M_EMI_Fire_Flame' || /FireFlames/.test(name)) { mesh.material = flameMaterial(); mesh.castShadow = false; return; }
+    if (mat === 'M_EMI_Fire_Flame' || /FireFlames/.test(name)) { mesh.material = flameMaterial(mesh.geometry); mesh.castShadow = false; return; }
     // Transmission glass costs a second scene pass; a reflective tinted glass looks the same at villa scale.
     if (/^M_GLS_Clear_Glazing/.test(mat)) { mesh.material = glassMaterial; mesh.castShadow = false; return; }
     if (mat === 'M_FAB_Sheer_Linen') (mesh.material as Material).side = DoubleSide;

@@ -2,7 +2,10 @@ import {
   BoxGeometry, BufferGeometry, Group, Material, Mesh, MeshStandardNodeMaterial, PlaneGeometry, PointLight, Color,
 } from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { color, float, mix, mx_fractal_noise_float, mx_noise_float, time, vec3, normalWorld, positionWorld, smoothstep, step, uniform, vec2 } from 'three/tsl';
+import {
+  color, float, mix, time, vec3, normalWorld, positionWorld, smoothstep, step, uniform, vec2,
+} from 'three/tsl';
+import { mx_fractal_noise_float, mx_noise_float } from './noise';
 import config from '@/data/villa_config.json';
 import { Rect, fbm } from './coords';
 import { bronzeMaterial, coveMaterial, glassMaterial, libMaterial, poolFloorMaterial } from './materials';

@@ -1,15 +1,15 @@
 import { Color, MeshPhysicalNodeMaterial } from 'three/webgpu';
 import {
-  cameraFar, cameraNear, color, dot, exp, float, linearDepth, mix, mx_noise_float, normalize, positionWorld, pow, screenUV, time, transformNormalToView,
-  uniform, vec3, viewportLinearDepth, viewportSafeUV, viewportSharedTexture, cameraPosition,
+  color, dot, exp, float, mix, normalize, positionWorld, pow, screenUV, time, transformNormalToView, uniform, vec3, viewportSharedTexture, cameraPosition,
 } from 'three/tsl';
+import { mx_noise_float } from './noise';
 
 /**
  * Animated water as a pure shader: the surface normal comes from the analytic gradient of
  * two scrolling noise fields, so the mesh itself is a single flat quad. Used for the pool,
  * the catch channel and the distant sea with different scales.
  */
-export function waterMaterial(opts: { scale: number; speed: number; strength: number; deep: number; shallow: number; opacity: number; refract?: boolean }) {
+export function waterMaterial(opts: { scale: number; speed: number; strength: number; deep: number; shallow: number; opacity: number; refract?: boolean; depth?: number }) {
   const m = new MeshPhysicalNodeMaterial({
     name: 'Water',
     roughness: 0.03,
@@ -46,12 +46,18 @@ export function waterMaterial(opts: { scale: number; speed: number; strength: nu
 
   if (opts.refract) {
     // Real see-through water: the pool floor (with its caustics) is read back from the frame
-    // behind the surface, bent by the wave normal and absorbed with depth (Beer-Lambert), so
-    // the shallow step reads pale aqua and the deep end turns teal. The sky and garden are
+    // behind the surface, bent by the wave normal and absorbed along the view ray (Beer-Lambert), so
+    // looking straight down reads pale aqua and grazing views turn teal. The sky and garden are
     // reflected on top by the physical material's Fresnel specular.
-    const metres = viewportLinearDepth.sub(linearDepth()).mul(cameraFar.sub(cameraNear)).max(0);
+    // Water thickness along the view ray, from the pool depth and the viewing angle. (Reading
+    // the depth buffer here broke on WebGPU with antialiasing on: a multisampled depth buffer
+    // can't be copied for sampling, and every frame logged a validation error.)
+    const cosV = dot(view, vec3(0, 1, 0)).clamp(0.22, 1);
+    const metres = float(opts.depth ?? 1.3).div(cosV);
     const bend = nWorld.xz.mul(metres.clamp(0, 1.5).mul(0.035));
-    const behind = viewportSharedTexture(viewportSafeUV(screenUV.add(bend))).rgb;
+    // Plain screen UV, not viewportSafeUV: that helper also reads the depth buffer, which
+    // triggered the same WebGPU error as above.
+    const behind = viewportSharedTexture(screenUV.add(bend).clamp(0, 1)).rgb;
     const sigma = vec3(0.42, 0.11, 0.09); // red goes first, as in real pool water
     const trans = exp(sigma.negate().mul(metres.mul(1.6)));
     const scatter = color(new Color(opts.deep)).mul(0.35);

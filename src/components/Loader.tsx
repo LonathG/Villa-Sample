@@ -18,11 +18,14 @@ export default function Loader({ progress, label, done, onGone }: { progress: nu
   useEffect(() => {
     let raf = 0, last = performance.now(), v = 0;
     const tick = (t: number) => {
-      const dt = Math.min(0.25, (t - last) / 1000);
+      // dt is capped so a frame where the page was busy (parsing models) can't leap ahead.
+      const dt = Math.min(1 / 30, (t - last) / 1000);
       last = t;
       const goal = target.current;
-      // Exponential approach with a minimum speed, so small steps still visibly count up.
-      v = Math.min(goal, v + Math.max((goal - v) * (1 - Math.exp(-dt * 6)), dt * 25));
+      // Ease towards the real progress, between 10 and 40 points a second: small steps still
+      // visibly count, and a fast local load still takes ~2.5 s to count 0 to 100.
+      const step = Math.min(dt * 40, Math.max((goal - v) * (1 - Math.exp(-dt * 3)), dt * 10));
+      v = Math.min(goal, v + step);
       setShown((s) => (Math.floor(v) !== s ? Math.floor(v) : s));
       if (v < 100) raf = requestAnimationFrame(tick);
     };

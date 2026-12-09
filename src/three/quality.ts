@@ -12,15 +12,14 @@ export interface QualityProfile {
   shadowExtent: number;
   maxPixelRatio: number;
   shadowMapSize: number;
-  grass: number;
   bloom: boolean;
   modelTier: 'high' | 'low';
 }
 
 export const PROFILES: Record<Tier, QualityProfile> = {
-  low: { tier: 'low', ao: 'none', ssr: false, shadowExtent: 14, maxPixelRatio: 1, shadowMapSize: 1024, grass: 18000, bloom: false, modelTier: 'low' },
-  medium: { tier: 'medium', ao: 'gtao-half', ssr: false, shadowExtent: 12, maxPixelRatio: 1.25, shadowMapSize: 2048, grass: 60000, bloom: true, modelTier: 'low' },
-  high: { tier: 'high', ao: 'gtao-full', ssr: true, shadowExtent: 11, maxPixelRatio: 1.75, shadowMapSize: 4096, grass: 140000, bloom: true, modelTier: 'high' },
+  low: { tier: 'low', ao: 'none', ssr: false, shadowExtent: 14, maxPixelRatio: 1, shadowMapSize: 1024, bloom: false, modelTier: 'low' },
+  medium: { tier: 'medium', ao: 'gtao-half', ssr: false, shadowExtent: 12, maxPixelRatio: 1.25, shadowMapSize: 2048, bloom: true, modelTier: 'low' },
+  high: { tier: 'high', ao: 'gtao-full', ssr: true, shadowExtent: 11, maxPixelRatio: 1.75, shadowMapSize: 4096, bloom: true, modelTier: 'high' },
 };
 
 /** First guess from device signals; the runtime governor corrects it from measured frame times. */
@@ -48,13 +47,13 @@ function autoTier(isWebGPU: boolean): Tier {
 
 /**
  * Adaptive quality governor. Watches a rolling frame-time average and trades resolution first
- * (invisible on high-DPI screens), then effects, then vegetation density.
+ * (invisible on high-DPI screens), then effects.
  */
 export class QualityGovernor {
   private samples: number[] = [];
   private lastChange = 0;
   scale = 1; // 0.5..1 multiplier on max pixel ratio
-  level = 0; // 0 = full, 1 = no bloom, 2 = reduced vegetation
+  level = 0; // 0 = full, 1 = no bloom
   fps = 60;
 
   constructor(private onChange: (scale: number, level: number) => void) {}
@@ -69,7 +68,7 @@ export class QualityGovernor {
     if (now - this.lastChange < 2500) return;
     if (avg > 24) {
       if (this.scale > 0.6) this.scale = Math.max(0.6, this.scale - 0.15);
-      else if (this.level < 2) this.level++;
+      else if (this.level < 1) this.level++;
       else return;
     } else if (avg < 13 && (this.scale < 1)) {
       this.scale = Math.min(1, this.scale + 0.1);

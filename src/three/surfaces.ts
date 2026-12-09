@@ -1,8 +1,8 @@
 import { Color, MeshPhysicalNodeMaterial, RepeatWrapping, SRGBColorSpace, TextureLoader, type Material, type MeshStandardMaterial, type Texture } from 'three/webgpu';
 import {
-  abs, bumpMap, cameraViewMatrix, color, dot, float, fract, materialColor, mix, mx_fractal_noise_float, mx_noise_float, normalWorldGeometry,
-  positionWorld, sin, smoothstep, texture, vec3, vec4,
+  abs, bumpMap, cameraViewMatrix, color, dot, float, fract, materialColor, mix, normalWorldGeometry, materialMetalness, materialRoughness, positionWorld, sin, smoothstep, texture, vec3, vec4,
 } from 'three/tsl';
+import { mx_fractal_noise_float, mx_noise_float } from './noise';
 import TEXTURES from '@/data/textures.json';
 
 // ---- CC0 photo texture sets (scripts/build-textures.mjs) -----------------------------------------
@@ -114,7 +114,7 @@ export function enhanceMaterial(src: Material): Material {
   const hit = cache.get(src);
   if (hit) return hit;
   const s = src as MeshStandardMaterial;
-  const fam = familyOf(s.name ?? '');
+  const fam = typeof location !== 'undefined' && /[?&]plain\b/.test(location.search) ? 'none' : familyOf(s.name ?? ''); // ?plain: diagnostics, skip the upgrade
   if (fam === 'none' || !(s as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) { cache.set(src, src); return src; }
 
   const m = new MeshPhysicalNodeMaterial({
@@ -138,19 +138,64 @@ export function enhanceMaterial(src: Material): Material {
     alphaTest: s.alphaTest,
   });
   const hasMap = !!s.map, hasNormal = !!s.normalMap;
-  const base = materialColor; // colour × map, as exported
-  const rough = float(s.roughness);
+  const rule = PHOTO_RULES.find(([re]) => re.test(s.name ?? ''));
 
+  // Per-material scalars (material properties, not shader code).
+  switch (fam) {
+    case 'velvet': m.sheen = 1; m.sheenRoughness = 0.42; m.sheenColor = new Color(s.color).lerp(new Color(0xffffff), 0.45); break;
+    case 'linen': case 'knit': case 'wool':
+      m.sheen = fam === 'linen' ? 0.35 : 0.6; m.sheenRoughness = 0.7; m.sheenColor = new Color(s.color).lerp(new Color(0xffffff), 0.3); break;
+    case 'wood': m.clearcoat = s.roughness < 0.5 ? 0.25 : 0; m.clearcoatRoughness = 0.35; break;
+    case 'polished': m.clearcoat = 0.6; m.clearcoatRoughness = 0.08; break;
+    case 'glaze': m.clearcoat = 1; m.clearcoatRoughness = 0.06; m.roughness = Math.max(0.35, s.roughness); break;
+  }
+  if (rule) {
+    const [, role, mode] = rule;
+    const info = TEXTURES[role] as SetInfo;
+    if (mode === 'photo') {
+      // 'photo' keeps the photographed hue, brought to the library material's brightness. The gain
+      // rides in material.color (read by materialColor), so the shader stays shared.
+      const meanLin = new Color().setRGB(info.mean_srgb[0], info.mean_srgb[1], info.mean_srgb[2], SRGBColorSpace);
+      const meanL = 0.2126 * meanLin.r + 0.7152 * meanLin.g + 0.0722 * meanLin.b;
+      const designerL = 0.2126 * s.color.r + 0.7152 * s.color.g + 0.0722 * s.color.b;
+      const k = Math.min(1.6, Math.max(0.6, designerL / meanL));
+      m.color = new Color(k, k, k);
+    }
+    m.map = null; m.normalMap = null; m.roughnessMap = null;
+  }
+
+  // Node graphs are built once per (family, photo set, flags) and the same node objects are
+  // shared by every material that matches. three.js keys compiled shaders by node identity, so a
+  // graph built per material meant ~240 separate shaders: ~8 s frozen on the first frame and a
+  // stutter entering each room. Per-material values come in through materialColor /
+  // materialRoughness / materialMetalness, which read each material's own properties.
+  const key = [fam, rule ? `${rule[1]}:${rule[2]}:${rule[3] ?? 1}` : '-', hasMap && !rule ? 'map' : '', hasNormal && !rule ? 'nrm' : '', fam === 'brass' && rule?.[2] === 'tint' ? 'metal' : ''].join('|');
+  let g = graphs.get(key);
+  if (!g) { g = buildGraph(fam, hasMap && !rule, hasNormal && !rule, rule); graphs.set(key, g); }
+  if (g.color) m.colorNode = g.color;
+  if (g.roughness) m.roughnessNode = g.roughness;
+  if (g.normal) m.normalNode = g.normal;
+  if (g.metalness) m.metalnessNode = g.metalness;
+  if (g.ao) m.aoNode = g.ao;
+  cache.set(src, m);
+  return m;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Graph = { color?: any; roughness?: any; normal?: any; metalness?: any; ao?: any };
+const graphs = new Map<string, Graph>();
+
+function buildGraph(fam: Family, hasMap: boolean, hasNormal: boolean, rule: (typeof PHOTO_RULES)[number] | undefined): Graph {
+  const g: Graph = {};
+  const base = materialColor; // colour × map, as exported
+  const rough = materialRoughness;
   switch (fam) {
     case 'velvet': {
-      // Pile catches light at grazing angles: sheen tinted towards a lighter, cooler version of the cloth.
+      // Pile catches light at grazing angles (sheen); slub noise breaks up the tone.
       const slub = mx_fractal_noise_float(P.mul(9), 3, 2, 0.5);
-      m.colorNode = base.mul(float(1).add(slub.mul(0.06)));
-      m.sheen = 1;
-      m.sheenRoughness = 0.42;
-      m.sheenColor = new Color(s.color).lerp(new Color(0xffffff), 0.45);
-      m.roughnessNode = float(0.88).add(slub.mul(0.05));
-      if (!hasNormal) m.normalNode = bumpMap(mx_noise_float(P.mul(260)).mul(0.5).add(slub.mul(0.5)), float(0.0018));
+      g.color = base.mul(float(1).add(slub.mul(0.06)));
+      g.roughness = float(0.88).add(slub.mul(0.05));
+      if (!hasNormal) g.normal = bumpMap(mx_noise_float(P.mul(260)).mul(0.5).add(slub.mul(0.5)), float(0.0018));
       break;
     }
     case 'linen': case 'knit': case 'wool': {
@@ -159,12 +204,9 @@ export function enhanceMaterial(src: Material): Material {
       const u = mix(P.x, P.z, N.x), v = mix(P.y, P.z, N.y);
       const weave = sin(u.mul(k)).mul(sin(v.mul(k))).mul(0.5).add(0.5);
       const slub = mx_fractal_noise_float(P.mul(fam === 'knit' ? 14 : 6), 3, 2, 0.5);
-      m.colorNode = base.mul(float(0.97).add(weave.mul(0.04)).add(slub.mul(0.05)));
-      m.sheen = fam === 'linen' ? 0.35 : 0.6;
-      m.sheenRoughness = 0.7;
-      m.sheenColor = new Color(s.color).lerp(new Color(0xffffff), 0.3);
-      m.roughnessNode = float(0.92);
-      if (!hasNormal) m.normalNode = bumpMap(weave.mul(0.6).add(slub.mul(0.4)), float(fam === 'knit' ? 0.006 : 0.0015));
+      g.color = base.mul(float(0.97).add(weave.mul(0.04)).add(slub.mul(0.05)));
+      g.roughness = float(0.92);
+      if (!hasNormal) g.normal = bumpMap(weave.mul(0.6).add(slub.mul(0.4)), float(fam === 'knit' ? 0.006 : 0.0015));
       break;
     }
     case 'wood': {
@@ -177,66 +219,57 @@ export function enhanceMaterial(src: Material): Material {
       const pores = mx_noise_float(vec3(along.mul(9), across.mul(420), 0)).mul(0.5).add(0.5);
       const board = mx_noise_float(vec3(along.mul(0.25).floor(), across.mul(5.5).floor(), 1.7));
       const tone = float(1).add(grain.sub(0.5).mul(0.16)).add(board.mul(0.09)).sub(pores.mul(0.05));
-      m.colorNode = hasMap ? base.mul(float(1).add(pores.sub(0.5).mul(0.06))) : base.mul(tone);
-      m.roughnessNode = rough.add(pores.mul(0.12)).sub(grain.mul(0.05)).clamp(0.2, 1);
-      if (!hasNormal) m.normalNode = bumpMap(grain.mul(0.4).add(pores.mul(0.6)), float(0.0012));
-      m.clearcoat = s.roughness < 0.5 ? 0.25 : 0;
-      m.clearcoatRoughness = 0.35;
+      g.color = hasMap ? base.mul(float(1).add(pores.sub(0.5).mul(0.06))) : base.mul(tone);
+      g.roughness = rough.add(pores.mul(0.12)).sub(grain.mul(0.05)).clamp(0.2, 1);
+      if (!hasNormal) g.normal = bumpMap(grain.mul(0.4).add(pores.mul(0.6)), float(0.0012));
       break;
     }
     case 'polished': {
       const cloud = mx_fractal_noise_float(P.mul(1.8), 4, 2, 0.5);
-      m.colorNode = hasMap ? base : base.mul(float(1).add(cloud.mul(0.05)));
-      m.roughnessNode = rough.add(mx_noise_float(P.mul(22)).mul(0.04)).clamp(0.05, 1);
-      m.clearcoat = 0.6;
-      m.clearcoatRoughness = 0.08;
+      g.color = hasMap ? base : base.mul(float(1).add(cloud.mul(0.05)));
+      g.roughness = rough.add(mx_noise_float(P.mul(22)).mul(0.04)).clamp(0.05, 1);
       break;
     }
     case 'stone': {
       const mottling = mx_fractal_noise_float(P.mul(2.2), 4, 2, 0.5);
       const pits = smoothstep(0.55, 0.8, mx_noise_float(P.mul(55)).mul(0.5).add(0.5));
-      m.colorNode = base.mul(float(1).add(mottling.mul(0.07)).sub(pits.mul(0.05)));
-      m.roughnessNode = rough.add(mottling.mul(0.06)).add(pits.mul(0.15)).clamp(0.1, 1);
-      if (!hasNormal) m.normalNode = bumpMap(mottling.mul(0.3).sub(pits.mul(0.7)), float(0.0015));
+      g.color = base.mul(float(1).add(mottling.mul(0.07)).sub(pits.mul(0.05)));
+      g.roughness = rough.add(mottling.mul(0.06)).add(pits.mul(0.15)).clamp(0.1, 1);
+      if (!hasNormal) g.normal = bumpMap(mottling.mul(0.3).sub(pits.mul(0.7)), float(0.0015));
       break;
     }
     case 'plaster': {
       // Lime plaster: soft cloudy tone and broad trowel marks; reads as hand-finished, not as noise.
       const cloud = mx_fractal_noise_float(P.mul(0.9), 4, 2, 0.55);
       const trowel = mx_fractal_noise_float(vec3(P.x.add(P.z).mul(3), P.y.mul(7), P.x.sub(P.z).mul(3)), 3, 2, 0.5);
-      m.colorNode = base.mul(float(1).add(cloud.mul(0.045)).add(trowel.mul(0.02)));
-      m.roughnessNode = rough.add(trowel.mul(0.08)).clamp(0.3, 1);
-      m.normalNode = bumpMap(trowel.mul(0.7).add(mx_noise_float(P.mul(140)).mul(0.3)), float(0.0012));
+      g.color = base.mul(float(1).add(cloud.mul(0.045)).add(trowel.mul(0.02)));
+      g.roughness = rough.add(trowel.mul(0.08)).clamp(0.3, 1);
+      g.normal = bumpMap(trowel.mul(0.7).add(mx_noise_float(P.mul(140)).mul(0.3)), float(0.0012));
       break;
     }
     case 'brass': case 'metal': {
       const brush = mx_noise_float(vec3(P.x.mul(400), P.y.mul(6), P.z.mul(400)));
       const patina = mx_fractal_noise_float(P.mul(4), 3, 2, 0.5);
-      m.colorNode = base.mul(float(1).add(brush.mul(0.04)).add(patina.mul(fam === 'brass' ? 0.06 : 0.02)));
-      m.roughnessNode = rough.add(brush.mul(0.08)).add(patina.mul(0.05)).clamp(0.08, 1);
+      g.color = base.mul(float(1).add(brush.mul(0.04)).add(patina.mul(fam === 'brass' ? 0.06 : 0.02)));
+      g.roughness = rough.add(brush.mul(0.08)).add(patina.mul(0.05)).clamp(0.08, 1);
       break;
     }
     case 'glaze': {
       const body = mx_fractal_noise_float(P.mul(16), 3, 2, 0.5);
-      m.colorNode = base.mul(float(1).add(body.mul(0.05)));
-      m.clearcoat = 1;
-      m.clearcoatRoughness = 0.06;
-      m.roughnessNode = float(Math.max(0.35, s.roughness));
+      g.color = base.mul(float(1).add(body.mul(0.05)));
       break;
     }
     case 'paper': {
-      m.colorNode = base.mul(float(1).add(mx_noise_float(P.mul(30)).mul(0.04)));
-      m.roughnessNode = float(0.85);
+      g.color = base.mul(float(1).add(mx_noise_float(P.mul(30)).mul(0.04)));
+      g.roughness = float(0.85);
       break;
     }
   }
-  const rule = PHOTO_RULES.find(([re]) => re.test(s.name ?? ''));
-  if (rule) applyPhoto(m, s, rule[1], rule[2], rule[3] ?? 1);
-  cache.set(src, m);
-  return m;
+  if (rule) Object.assign(g, photoGraph(rule[1], rule[2], rule[3] ?? 1));
+  return g;
 }
 
-function applyPhoto(m: MeshPhysicalNodeMaterial, s: MeshStandardMaterial, role: Role, mode: 'photo' | 'tint', tileMul: number) {
+function photoGraph(role: Role, mode: 'photo' | 'tint', tileMul: number): Graph {
   const info = TEXTURES[role] as SetInfo;
   const tile = info.tile_m * tileMul;
   const col = tri(mapOf(role, 'color'), tile).rgb;
@@ -245,22 +278,20 @@ function applyPhoto(m: MeshPhysicalNodeMaterial, s: MeshStandardMaterial, role: 
   const macro = mx_fractal_noise_float(positionWorld.mul(0.35), 3, 2, 0.5).mul(0.06).add(1);
   const meanLin = new Color().setRGB(info.mean_srgb[0], info.mean_srgb[1], info.mean_srgb[2], SRGBColorSpace);
   const meanL = 0.2126 * meanLin.r + 0.7152 * meanLin.g + 0.0722 * meanLin.b;
-  const designer = color(new Color(s.color));
-  // 'photo' keeps the photographed hue but is brought to the library material's brightness, so
-  // the approved palette (light oak, white marble) holds whatever the photo's exposure was.
-  const designerL = 0.2126 * s.color.r + 0.7152 * s.color.g + 0.0722 * s.color.b;
-  m.colorNode = (mode === 'photo'
-    ? col.mul(Math.min(1.6, Math.max(0.6, designerL / meanL)))
-    : designer.mul(lum(col).div(meanL).clamp(0.4, 1.8))).mul(macro);
-  // Keep the authored overall gloss, with the photo's breakup around it.
-  m.roughnessNode = orm.g.div(info.rough_mean).mul(s.roughness).clamp(0.04, 1);
-  if (/brass/.test(role)) m.metalnessNode = mode === 'photo' ? orm.b : float(s.metalness);
-  m.aoNode = orm.r.mul(0.6).add(0.4);
-  const strength = /fabric|rug/.test(role) ? 1.0 : /plaster/.test(role) ? 0.6 : 0.8;
-  m.normalNode = triNormal(mapOf(role, 'normal'), tile, strength);
-  m.map = null;
-  m.normalMap = null;
-  m.roughnessMap = null;
+  // photo: photographed colour × brightness gain (material.color). tint: library colour
+  // (material.color) × the photo's luminance detail.
+  const g: Graph = {
+    color: (mode === 'photo' ? col.mul(materialColor) : materialColor.mul(lum(col).div(meanL).clamp(0.4, 1.8))).mul(macro),
+    // Keep the authored overall gloss, with the photo's breakup around it.
+    roughness: orm.g.div(info.rough_mean).mul(materialRoughness).clamp(0.04, 1),
+    ao: orm.r.mul(0.6).add(0.4),
+  };
+  if (/brass/.test(role)) g.metalness = mode === 'photo' ? orm.b : materialMetalness;
+  // Fabric weave is finer than a pixel at room distance: a strong normal map there turns into
+  // speckle (specular aliasing on boucle and knit), so fabrics get a gentle bump.
+  const strength = /boucle/.test(role) ? 0.35 : /fabric|rug/.test(role) ? 0.55 : /plaster/.test(role) ? 0.6 : 0.8;
+  g.normal = triNormal(mapOf(role, 'normal'), tile, strength);
+  return g;
 }
 
 /** A texture used as-is but sampled in world space (for meshes that have no UVs). */
