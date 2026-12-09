@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import { CHAPTERS, CHAPTER_OFFSETS, SCROLL_LENGTH, progressFromScroll } from '@/data/chapters';
 import { SITE } from '@/data/site';
-import type { EngineInfo, TimeOfDay, VillaEngine } from '@/three/engine';
+import type { EngineInfo, VillaEngine } from '@/three/engine';
 import Booking from './Booking';
 
 type Status = { phase: 'loading' | 'ready' | 'entered' | 'fallback'; label: string; progress: number };
@@ -16,7 +16,6 @@ export default function Experience() {
   const lenisRef = useRef<Lenis | null>(null);
   const [status, setStatus] = useState<Status>({ phase: 'loading', label: 'Preparing', progress: 0 });
   const [chapter, setChapter] = useState(0);
-  const [tod, setTod] = useState<TimeOfDay>('golden');
   const [sound, setSound] = useState(false);
   const [explore, setExplore] = useState(false);
   const [openHotspot, setOpenHotspot] = useState<string | null>(null);
@@ -65,8 +64,33 @@ export default function Experience() {
   // ---- Scroll drives the tour -----------------------------------------------------------------
   useEffect(() => {
     if (status.phase !== 'entered' && status.phase !== 'fallback') return;
-    const lenis = new Lenis({ lerp: 0.06, wheelMultiplier: 0.7 });
+    // One continuous Lenis scroll drives the camera. Wheel and touch glide (syncTouch gives the
+    // same inertia on phones), and when the visitor stops between two scenes the scroll eases on
+    // to the nearer scene, so every move lands on a composed frame instead of halfway down a corridor.
+    const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.8, touchMultiplier: 1.4, syncTouch: true, syncTouchLerp: 0.06 });
     lenisRef.current = lenis;
+    // Scene snapping. lenis/snap measures distance from the last wheel delta and can't reach
+    // scenes more than half a screen apart, so this is a small settle-to-scene instead: once the
+    // scroll has been idle for a moment, glide on to the scene the visitor was heading for
+    // (the next one once they're 25% of the way there), or back to the one they left.
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    let idle = 0, lastDir = 1, snapping = false;
+    const settle = () => {
+      if (snapping || !lenisRef.current || lenis.isStopped) return;
+      const s = lenis.scroll / sectionPx();
+      let i = CHAPTER_OFFSETS.findIndex((o, k) => k === CHAPTER_OFFSETS.length - 1 || CHAPTER_OFFSETS[k + 1] > s);
+      if (i < 0) i = CHAPTER_OFFSETS.length - 1;
+      const a = CHAPTER_OFFSETS[i], b = CHAPTER_OFFSETS[i + 1] ?? a;
+      const f = b > a ? (s - a) / (b - a) : 0;
+      if (f < 0.002 || f > 0.998) return;
+      const k = lastDir > 0 ? (f > 0.25 ? i + 1 : i) : (f < 0.75 ? i : i + 1);
+      snapping = true;
+      lenis.scrollTo(CHAPTER_OFFSETS[k] * sectionPx(), { duration: 1.2 + Math.abs(CHAPTER_OFFSETS[k] - s) * 1.1, easing: ease, onComplete: () => { snapping = false; } });
+    };
+    lenis.on('virtual-scroll', (e: { deltaY: number }) => { if (e.deltaY) lastDir = Math.sign(e.deltaY); snapping = false; });
+    lenis.on('scroll', () => { clearTimeout(idle); idle = window.setTimeout(settle, 450); });
+    const onResize = () => settle();
+    window.addEventListener('resize', onResize);
     const onScroll = ({ scroll }: { scroll: number }) => {
       const p = progressFromScroll(scroll / sectionPx());
       engineRef.current?.setProgress(p);
@@ -76,12 +100,16 @@ export default function Experience() {
     let raf = 0;
     const loop = (t: number) => { lenis.raf(t); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); lenis.destroy(); lenisRef.current = null; };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', onResize); clearTimeout(idle); lenis.destroy(); lenisRef.current = null; };
   }, [status.phase]);
 
   const goTo = useCallback((i: number) => {
     const k = Math.max(0, Math.min(CHAPTERS.length - 1, i));
-    lenisRef.current?.scrollTo(CHAPTER_OFFSETS[k] * sectionPx(), { duration: 2.4 + Math.abs(k - chapter) * 0.6 });
+    // Same easing as the snap, so clicking a scene and scrolling to it feel identical.
+    lenisRef.current?.scrollTo(CHAPTER_OFFSETS[k] * sectionPx(), {
+      duration: 2.2 + Math.min(4, Math.abs(k - chapter)) * 0.7,
+      easing: (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+    });
   }, [chapter]);
 
   useEffect(() => {
@@ -101,7 +129,6 @@ export default function Experience() {
   };
 
   const toggleSound = () => { const v = !sound; setSound(v); engineRef.current?.audio(v); };
-  const changeTod = (t: TimeOfDay) => { setTod(t); engineRef.current?.setTimeOfDay(t); };
   const toggleExplore = () => {
     const v = !explore;
     setExplore(v);
@@ -145,11 +172,6 @@ export default function Experience() {
           ))}
         </nav>
         <div className="controls">
-          <div className="seg" role="group" aria-label="Time of day">
-            {(['day', 'golden', 'night'] as TimeOfDay[]).map((t) => (
-              <button key={t} className={tod === t ? 'active' : ''} onClick={() => changeTod(t)} disabled={fallback}>{t === 'golden' ? 'Sunset' : t[0].toUpperCase() + t.slice(1)}</button>
-            ))}
-          </div>
           <button className={`chip ${sound ? 'active' : ''}`} onClick={toggleSound} disabled={fallback} aria-pressed={sound}>{sound ? 'Sound on' : 'Sound off'}</button>
           <button className={`chip ${explore ? 'active' : ''}`} onClick={toggleExplore} disabled={fallback} aria-pressed={explore}>{explore ? 'Back to tour' : 'Free roam'}</button>
         </div>

@@ -13,16 +13,14 @@ export interface QualityProfile {
   maxPixelRatio: number;
   shadowMapSize: number;
   grass: number;
-  shrubs: number;
-  forestTrees: number;
   bloom: boolean;
   modelTier: 'high' | 'low';
 }
 
 export const PROFILES: Record<Tier, QualityProfile> = {
-  low: { tier: 'low', ao: 'none', ssr: false, shadowExtent: 14, maxPixelRatio: 1, shadowMapSize: 1024, grass: 18000, shrubs: 300, forestTrees: 900, bloom: false, modelTier: 'low' },
-  medium: { tier: 'medium', ao: 'gtao-half', ssr: false, shadowExtent: 12, maxPixelRatio: 1.25, shadowMapSize: 2048, grass: 60000, shrubs: 600, forestTrees: 2200, bloom: true, modelTier: 'low' },
-  high: { tier: 'high', ao: 'gtao-full', ssr: true, shadowExtent: 11, maxPixelRatio: 1.75, shadowMapSize: 4096, grass: 140000, shrubs: 900, forestTrees: 4000, bloom: true, modelTier: 'high' },
+  low: { tier: 'low', ao: 'none', ssr: false, shadowExtent: 14, maxPixelRatio: 1, shadowMapSize: 1024, grass: 18000, bloom: false, modelTier: 'low' },
+  medium: { tier: 'medium', ao: 'gtao-half', ssr: false, shadowExtent: 12, maxPixelRatio: 1.25, shadowMapSize: 2048, grass: 60000, bloom: true, modelTier: 'low' },
+  high: { tier: 'high', ao: 'gtao-full', ssr: true, shadowExtent: 11, maxPixelRatio: 1.75, shadowMapSize: 4096, grass: 140000, bloom: true, modelTier: 'high' },
 };
 
 /** First guess from device signals; the runtime governor corrects it from measured frame times. */
