@@ -165,6 +165,23 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
   let baseExposure = 0.8;
   let baseEnv = 0.8;
   let interiorMix = 0;
+  let evSmooth = -3.47;
+  // Exposure per tour stop, EV relative to the living room (web_manifest.lightmaps).
+  const LM = (manifest as unknown as { lightmaps?: { bundles: Record<string, { exposure_ev_vs_living: number }> } }).lightmaps?.bundles ?? {};
+  const evOf = (b: string, fallback: number) => LM[b]?.exposure_ev_vs_living ?? fallback;
+  const EV_OUTDOOR = evOf('s01_exterior_entrance', -3.47);
+  const EV_COMPRESS = 0.8;
+  const CHAPTER_EV: Record<string, number> = {
+    arrival: EV_OUTDOOR, front_door: EV_OUTDOOR, foyer: -0.6, living: evOf('s02_living', 0), dining: evOf('s03_dining_kitchen', 0),
+    kitchen: evOf('s03_dining_kitchen', 0), master: evOf('s04_master_suite', 1.8), bedrooms: evOf('s06_bedrooms', 1.6),
+    amenities: Math.min(3.0, evOf('s07_media_study', 3.0)), terrace: -2.6, pool: EV_OUTDOOR, booking: EV_OUTDOOR,
+  };
+  const sceneEV = (p: number) => {
+    if (p <= 0) return EV_OUTDOOR;
+    const i = Math.min(CHAPTERS.length - 1, Math.floor(p)), f = p - i;
+    const a = CHAPTER_EV[CHAPTERS[i].id] ?? 0, b = CHAPTER_EV[CHAPTERS[Math.min(CHAPTERS.length - 1, i + 1)].id] ?? a;
+    return MathUtils.lerp(a, b, smooth(0.2, 0.8, f));
+  };
   let todTarget = tod;
   let envDirty = true;
   let lastEnv = 0;
@@ -383,8 +400,15 @@ export async function createEngine(canvas: HTMLCanvasElement, opts: { reducedMot
     const wantInterior = isInterior(camera.position) ? 1 : 0;
     interiorMix += (wantInterior - interiorMix) * (1 - Math.exp(-dt * 3));
     // AgX + AO-limited sky light: indoors the camera opens up a little, as a photographer would.
-    renderer.toneMappingExposure = baseExposure * (1 + 0.15 * interiorMix * (1 - shell.night.value));
-    scene.environmentIntensity = baseEnv * (1 - 0.3 * interiorMix);
+    // Per-scene exposure from the daylight bake: sky-lit rooms sit up to ~5 EV below the sunlit
+    // exterior. A photographer opens up indoors, but not all the way (EV_COMPRESS), so windows
+    // still glow. Realtime-lit objects (decor, plants) get sky light scaled to the room's level
+    // so they sit in the baked room instead of looking lit by the open sky.
+    const ev = mode === 'tour' ? sceneEV(progress) : MathUtils.lerp(EV_OUTDOOR, 0.3, interiorMix);
+    evSmooth += (ev - evSmooth) * (1 - Math.exp(-dt * 2.5));
+    const open = (evSmooth - EV_OUTDOOR) * EV_COMPRESS;
+    renderer.toneMappingExposure = baseExposure * Math.pow(2, open);
+    scene.environmentIntensity = baseEnv * Math.pow(2, -(evSmooth - EV_OUTDOOR));
 
     if (mode === 'tour') {
       computePose(progress);

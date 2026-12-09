@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-09T00:00:18",
+  "generated": "2026-12-09T08:57:42",
   "source_blend": "villa_master.blend",
   "blender": "5.0.1",
   "coordinates": {
@@ -22,8 +22,8 @@
       ],
       "objects": 178,
       "triangles": 5632,
-      "raw_bytes": 420532,
-      "optimized_bytes": 215420,
+      "raw_bytes": 644884,
+      "optimized_bytes": 1323728,
       "cameras": [],
       "placeholder": false
     },
@@ -36,8 +36,8 @@
       ],
       "objects": 46,
       "triangles": 106576,
-      "raw_bytes": 15210160,
-      "optimized_bytes": 2618684,
+      "raw_bytes": 15844440,
+      "optimized_bytes": 3431772,
       "cameras": [
         "CAM_S01_Arrival_01",
         "CAM_S01_Foyer_01",
@@ -55,8 +55,8 @@
       ],
       "objects": 50,
       "triangles": 454595,
-      "raw_bytes": 27061092,
-      "optimized_bytes": 6167868,
+      "raw_bytes": 28169044,
+      "optimized_bytes": 6798868,
       "cameras": [
         "CAM_S02_Living_Hero_01",
         "CAM_S02_Living_Reference_01",
@@ -91,8 +91,8 @@
       ],
       "objects": 42,
       "triangles": 101700,
-      "raw_bytes": 9574968,
-      "optimized_bytes": 1099556,
+      "raw_bytes": 10776348,
+      "optimized_bytes": 1805148,
       "cameras": [
         "CAM_S03_DiningKitchen_01",
         "CAM_S03_Dining_Hero_01",
@@ -110,8 +110,8 @@
       ],
       "objects": 65,
       "triangles": 280953,
-      "raw_bytes": 26218672,
-      "optimized_bytes": 4027376,
+      "raw_bytes": 27337720,
+      "optimized_bytes": 4936788,
       "cameras": [
         "CAM_S04_Master_Hero_01",
         "CAM_S04_WalkIn_01",
@@ -126,14 +126,14 @@
       "spaces": [
         "S06"
       ],
-      "objects": 18,
-      "triangles": 126,
-      "raw_bytes": 20084,
-      "optimized_bytes": 16564,
+      "objects": 70,
+      "triangles": 239101,
+      "raw_bytes": 17734772,
+      "optimized_bytes": 4415492,
       "cameras": [
         "CAM_S06_Bedroom2_01"
       ],
-      "placeholder": true
+      "placeholder": false
     },
     {
       "bundle": "s07_media_study",
@@ -142,19 +142,19 @@
       "spaces": [
         "S07"
       ],
-      "objects": 4,
-      "triangles": 28,
-      "raw_bytes": 5824,
-      "optimized_bytes": 6304,
+      "objects": 26,
+      "triangles": 58341,
+      "raw_bytes": 6386168,
+      "optimized_bytes": 1425260,
       "cameras": [
         "CAM_S07_Media_01"
       ],
-      "placeholder": true
+      "placeholder": false
     }
   ],
   "totals": {
-    "triangles": 1078712,
-    "optimized_bytes": 14946188
+    "triangles": 1376000,
+    "optimized_bytes": 24931472
   },
   "cameras": [
     {
@@ -2557,11 +2557,15 @@
   "materials": {
     "modes": {
       "factor": [
+        "M_CER_Stoneware_Matte",
+        "M_FAB_Boucle_Ivory",
         "M_FAB_Cotton_White",
+        "M_FAB_Linen_Natural",
         "M_FAB_Velvet_Greige",
         "M_FAB_Velvet_OliveDeep",
         "M_LND_Lawn_Base",
         "M_LND_Soil_Dark",
+        "M_LTH_Cognac",
         "M_PLS_Lime_Warm",
         "M_PLS_Microcement_Sand",
         "M_PLS_Render_Sand",
@@ -2589,12 +2593,16 @@
         "M_FAB_Canvas_Ecru",
         "M_FAB_Knit_Charcoal",
         "M_FAB_Knit_Oatmeal",
+        "M_FAB_Linen_Rust",
+        "M_FAB_Linen_Terracotta",
         "M_FAB_Outdoor_Olive",
         "M_FAB_Outdoor_Sand",
         "M_FAB_Rug_Foyer",
         "M_FAB_Throw_Knit",
+        "M_FAB_Velvet_Ink",
         "M_GLS_Black_Ceramic",
         "M_GLS_Clear_Glazing",
+        "M_GLS_Frosted",
         "M_GLS_Globe_Opal",
         "M_GLS_Mirror",
         "M_GLS_Smoked_Top",
@@ -2644,6 +2652,7 @@
         "M_FAB_Sheer_Linen"
       ],
       "tile": [
+        "M_FAB_Acoustic_Charcoal",
         "M_WD_Oak_CeilingPlank",
         "M_WD_Oak_WidePlank",
         "M_WD_Teak_Door"
@@ -2653,6 +2662,144 @@
       "M_EMI_Fire_Flame": "exported as emissive orange alpha 0.85; animate in a shader",
       "M_FAB_Sheer_Linen": "alpha blend 0.45, double-sided recommended",
       "M_GLS_*": "KHR_materials_transmission/ior from Blender; use MeshPhysicalMaterial"
+    }
+  },
+  "lightmaps": {
+    "encoding": "irradiance = sRGB_decode(occlusion.rgb) * material.userData.lightmap_scale; occlusion texCoord = extras.lightmap_texcoord (last TEXCOORD)",
+    "bundles": {
+      "s01_exterior_entrance": {
+        "file": "exports/lightmaps/s01_exterior_entrance.png",
+        "size": 2048,
+        "lightmap_scale": 1.35427,
+        "atlas_coverage": 0.849,
+        "bake_seconds": 54.7,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 19,
+        "median_irradiance": 0.40702,
+        "exposure_ev_vs_living": -3.47
+      },
+      "s02_living": {
+        "file": "exports/lightmaps/s02_living.png",
+        "size": 2048,
+        "lightmap_scale": 1.15199,
+        "atlas_coverage": 0.869,
+        "bake_seconds": 72.0,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 15,
+        "median_irradiance": 0.03674,
+        "exposure_ev_vs_living": 0.0
+      },
+      "s03_dining_kitchen": {
+        "file": "exports/lightmaps/s03_dining_kitchen.png",
+        "size": 2048,
+        "lightmap_scale": 1.11629,
+        "atlas_coverage": 0.879,
+        "bake_seconds": 108.4,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 26,
+        "median_irradiance": 0.03833,
+        "exposure_ev_vs_living": -0.06
+      },
+      "s04_master_suite": {
+        "file": "exports/lightmaps/s04_master_suite.png",
+        "size": 2048,
+        "lightmap_scale": 0.06505,
+        "atlas_coverage": 0.875,
+        "bake_seconds": 64.1,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 19,
+        "median_irradiance": 0.01034,
+        "exposure_ev_vs_living": 1.83
+      },
+      "s06_bedrooms": {
+        "file": "exports/lightmaps/s06_bedrooms.png",
+        "size": 2048,
+        "lightmap_scale": 0.06916,
+        "atlas_coverage": 0.829,
+        "bake_seconds": 92.3,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 28,
+        "median_irradiance": 0.01186,
+        "exposure_ev_vs_living": 1.63
+      },
+      "s07_media_study": {
+        "file": "exports/lightmaps/s07_media_study.png",
+        "size": 1024,
+        "lightmap_scale": 0.03523,
+        "atlas_coverage": 0.879,
+        "bake_seconds": 18.0,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 12,
+        "median_irradiance": 0.00421,
+        "exposure_ev_vs_living": 3.13
+      },
+      "villa_shell": {
+        "file": "exports/lightmaps/villa_shell.png",
+        "size": 4096,
+        "lightmap_scale": 1.3025,
+        "atlas_coverage": 0.864,
+        "bake_seconds": 917.8,
+        "lighting": {
+          "sun_elevation_deg": 52.0,
+          "sun_azimuth_deg_cw_from_north": 205.0,
+          "sun_strength": 4.0,
+          "sky": "HOSEK_WILKIE",
+          "sky_strength": 2.0,
+          "lamps": "off",
+          "emission": "off"
+        },
+        "objects": 138,
+        "median_irradiance": 0.24464,
+        "exposure_ev_vs_living": -2.74
+      }
     }
   }
 }

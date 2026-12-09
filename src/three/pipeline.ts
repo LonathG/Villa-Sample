@@ -55,7 +55,7 @@ export function buildPipeline(renderer: WebGPURenderer, scene: Scene, camera: Pe
     aoPass.resolutionScale = profile.ao === 'gtao-full' ? 1 : 0.5;
     aoPass.radius.value = 0.45; // metres: picks up sofa/floor, chair/table, skirting contact
     aoPass.distanceExponent.value = 1.6;
-    aoPass.scale.value = 1.15;
+    aoPass.scale.value = 0.8; // baked surfaces already carry their AO; this adds contact shading for decor
     aoPass.thickness.value = 0.6;
     disposers.push(aoPass);
 

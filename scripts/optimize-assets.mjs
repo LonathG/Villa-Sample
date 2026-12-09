@@ -14,14 +14,14 @@ import sharp from 'sharp';
 
 const [inDir = '../villa-01/exports/optimized', outDir = 'public/models'] = process.argv.slice(2);
 // Bundles whose geometry is already light: only re-pack, never simplify (architecture must stay watertight).
-const NO_SIMPLIFY = /^(villa_shell|s06_|s07_)/;
+const NO_SIMPLIFY = /^(villa_shell)/;
 // Benchmark rooms with licensed (Poly Haven) furniture and 2k photo maps: keep texture detail.
 const HERO = /^(s02_|s03_)/;
 
 const TIERS = {
   // ratio: target fraction of triangles kept, per object-name prefix. error: max deviation (fraction of mesh radius).
-  high: { tex: 1024, heroTex: 2048, ph: 1, ratios: { VEG_: 0.2, FUR_: 0.6, LGT_: 0.6, DEC_: 0.6, FIX_: 0.7, default: 1 }, error: 0.0008 },
-  low: { tex: 512, heroTex: 1024, ph: 0.5, ratios: { VEG_: 0.06, FUR_: 0.3, LGT_: 0.3, DEC_: 0.35, FIX_: 0.4, default: 1 }, error: 0.003 },
+  high: { tex: 1024, heroTex: 2048, lm: 2048, ph: 1, ratios: { VEG_: 0.2, FUR_: 0.6, LGT_: 0.6, DEC_: 0.6, FIX_: 0.7, default: 1 }, error: 0.0008 },
+  low: { tex: 512, heroTex: 1024, lm: 1024, ph: 0.5, ratios: { VEG_: 0.06, FUR_: 0.3, LGT_: 0.3, DEC_: 0.35, FIX_: 0.4, default: 1 }, error: 0.003 },
 };
 
 function ratioFor(name, ratios) {
@@ -55,7 +55,9 @@ for (const file of files) {
       const mesh = node.getMesh();
       if (!mesh) continue;
       // Poly Haven models (_PH_) are already production-clean: untouched on high, halved on low.
-      const ratio = NO_SIMPLIFY.test(base) ? 1 : /_PH(_|$)/.test(node.getName()) ? cfg.ph : ratioFor(node.getName(), cfg.ratios);
+      // Lightmapped meshes keep their topology: simplification would smear the atlas UVs.
+      const lightmapped = mesh.listPrimitives().some((p) => p.getMaterial()?.getExtras()?.villa_lightmap);
+      const ratio = NO_SIMPLIFY.test(base) || lightmapped ? 1 : /_PH(_|$)/.test(node.getName()) ? cfg.ph : ratioFor(node.getName(), cfg.ratios);
       for (const prim of mesh.listPrimitives()) {
         const idx = prim.getIndices();
         before += idx ? idx.getCount() / 3 : 0;
@@ -78,7 +80,9 @@ for (const file of files) {
       join({ keepNamed: true }), resample(),
       // keepLeaves: the HLP_* planting anchors are empty nodes the web garden reads.
       prune({ keepLeaves: true, keepExtras: true }),
-      textureCompress({ encoder: sharp, targetFormat: 'webp', resize: HERO.test(base) ? [cfg.heroTex, cfg.heroTex] : [cfg.tex, cfg.tex], quality: 82 }),
+      // Baked lightmaps (occlusion slot) are smooth gradients: keep them larger and at higher quality.
+      textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^occlusion/, resize: [cfg.lm, cfg.lm], quality: 90 }),
+      textureCompress({ encoder: sharp, targetFormat: 'webp', slots: /^(?!occlusion)/, resize: HERO.test(base) ? [cfg.heroTex, cfg.heroTex] : [cfg.tex, cfg.tex], quality: 82 }),
       quantize(), meshopt({ encoder: MeshoptEncoder, level: 'high' }),
     );
     const out = path.join(outDir, `${base}.${tier}.glb`);

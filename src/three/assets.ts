@@ -1,4 +1,4 @@
-import { DoubleSide, Material, Mesh, MeshStandardNodeMaterial, Object3D } from 'three/webgpu';
+import { DoubleSide, EnvironmentNode, Material, Mesh, MeshStandardNodeMaterial, Object3D, SRGBColorSpace } from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { color, float, lights, mix, mx_noise_float, positionLocal, sin, time, uv, vec3 } from 'three/tsl';
@@ -60,6 +60,17 @@ export function updateFixtures(night: number, interior: number) {
  * (the bake already has the sun) and keep the environment only for reflections.
  */
 const lmCache = new Map<Material, Material>();
+/** Environment that only adds reflections: the bake already holds the sky's diffuse light. */
+class ReflectionsOnlyEnvironment extends EnvironmentNode {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setup(builder: any) {
+    const ctx = builder.context, keep = ctx.iblIrradiance;
+    ctx.iblIrradiance = vec3(0).toVar();
+    super.setup(builder);
+    ctx.iblIrradiance = keep;
+    return undefined as never;
+  }
+}
 export const baked = { count: 0 };
 function applyLightmap(m: Material, src: Material): Material {
   const ex = src.userData ?? {};
@@ -69,10 +80,16 @@ function applyLightmap(m: Material, src: Material): Material {
   if (hit) return hit;
   const t = m as MeshStandardNodeMaterial;
   t.lightMap = s.aoMap;
-  t.lightMapIntensity = Number(ex.lightmap_scale ?? 1) * Math.PI; // three divides lightMap irradiance by PI
+  t.lightMap.colorSpace = SRGBColorSpace; // encoded sRGB_encode(irradiance / S)
+  t.lightMap.needsUpdate = true;
+  t.lightMapIntensity = Number(ex.lightmap_scale ?? 1) * Math.PI; // Lambert divides irradiance by PI
   t.aoMap = null;
-  t.lightsNode = lights([]);
-  t.envMapIntensity = 0.35;
+  t.lightsNode = lights([]); // the sun is in the bake
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (t as any).setupEnvironment = function (builder: any) {
+    const env = MeshStandardNodeMaterial.prototype.setupEnvironment.call(this, builder) as EnvironmentNode | null;
+    return env ? new ReflectionsOnlyEnvironment(env.envNode) : null;
+  };
   t.userData = { ...t.userData, baked: true };
   t.needsUpdate = true;
   lmCache.set(m, m);
